@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/* Mission-control dark theme. Chart colors were checked with the dataviz
+   palette validator against the panel surface (#14171c): lightness band,
+   chroma, colorblind separation and 3:1 contrast all pass. */
+@theme {
+  --color-page: #0b0d10;
+  --color-panel: #14171c;
+  --color-raised: #1b1f26;
+  --color-line: #262b34;
+  --color-grid: #2a2f38;
+  --color-ink: #e8eaed;
+  --color-ink-2: #9aa1ad;
+  --color-ink-3: #6b7280;
+
+  --color-s1: #338ced;      /* series 1: round trip */
+  --color-s2: #e76624;      /* series 2: wake-up jitter */
+
+  --color-good: #0aac23;    /* status colors: always paired with an icon + label */
+  --color-warn: #fbb315;
+  --color-serious: #f18a59;
+  --color-crit: #dc3c3d;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-2); font-weight: 600; }
+
+/* faint scanline texture on the page plane, for the console look */
+.page-bg {
+  background-image: linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px);
+  background-size: 100% 3px;
+}
+
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.live-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+
+.recharts-tooltip-cursor { stroke: var(--color-ink-3); }
+.recharts-cartesian-axis-tick-value { font-family: var(--font-mono); }

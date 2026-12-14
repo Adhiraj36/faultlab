@@ -1,0 +1,10 @@
+# QNX VM image (hundreds of MB) and its runtime files
+vm/
+# Compiled QNX programs (rebuilt by ./build.sh)
+qnx/build/
+.DS_Store
+# Safety nets: disk images, dependencies and build output anywhere in the tree
+*.img
+node_modules/
+dist/
+.env

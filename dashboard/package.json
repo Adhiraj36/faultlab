@@ -1,0 +1,27 @@
+{
+  "name": "faultlab-dashboard",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "FaultLab mission control: React dashboard + WebSocket<->TCP bridge to the QNX fault agent",
+  "scripts": {
+    "start": "concurrently -k -n bridge,web -c blue,magenta \"node bridge.mjs\" \"vite\"",
+    "bridge": "node bridge.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2"
+  }
+}
