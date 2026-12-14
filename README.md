@@ -8,6 +8,8 @@
 
 ![Live Blocking Graph on QNX 8.0: sensor SEND-blocked on the controller, which is REPLY-blocked on a STOPPED actuator; HOSTAGE detector fired](docs/live-hostage-chain.png)
 
+**▶ [Replay it in your browser](https://adhiraj36.github.io/faultlab/)**, no QNX needed: the dashboard replaying a real 80 s capture from 15 Dec 2026, 04:24 IST. The Resilience Suite runs (PASS 100/100, HAM restart 9.7 ms), then a hostage, an inversion with and without inheritance, a FIFO and a sporadic hog, a prio-20 flood and a frozen actuator. [Raw capture](docs/captures/2026-12-15-live-suite-and-faults.jsonl), recorded with `bridge.mjs --record`.
+
 <sub>Live, not a mock-up: the dashboard against the QNX 8.0 VM at 04:10 IST on 15 Dec 2026, 2.6 s after `INJECT_FREEZE actuator`. The sensor is SEND-blocked on the controller (50 ms: its timeout keeps releasing it), the controller is REPLY-blocked on the **STOPPED** actuator, and the agent's `HOSTAGE` detector has fired on that edge. FaultLab's own sampler is drawn as the observer it is. [Full page](docs/live-dashboard-full.png).</sub>
 
 ## Resilience Matrix: tonight's measurements

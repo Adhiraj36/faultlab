@@ -16,6 +16,8 @@ v1: baseline, kill, freeze, flood). The Matrix is in the README with real number
 done and pushed to the codelab (Module 6, see below).
 
 **Real numbers:** README "Resilience Matrix", every cell linked to `docs/evidence/`.
+**Replay page (GitHub Pages, branch gh-pages):** https://adhiraj36.github.io/faultlab/ replays
+`docs/captures/2026-12-15-live-suite-and-faults.jsonl` (live suite PASS 100/100 + every v2 fault).
 
 **Bring it up for recording** (repo root; the codelab VM may hold :2222, so use 2223 if it is running):
 ```
@@ -228,3 +230,6 @@ after recording (`./run_qnx.sh --stop`).
 - mcp/TESTING.md on main still carries Session B's "tested on mock, live test pending" banner. I don't edit
   mcp/ (rule), and feat/mcp is frozen; the live pass is in docs/evidence/a9-mcp-live-check*.txt. Adhiraj
   can flip the banner.
+- Pages: static build (vite, base './') + the capture pushed to a new `gh-pages` branch, built from a scratch
+  repo so the working tree wasn't touched. Pushing the branch enabled Pages; https://adhiraj36.github.io/faultlab/
+  returns 200, and headless Chrome showed the banner, the raw-capture link and the suite re-scoring as it plays.
