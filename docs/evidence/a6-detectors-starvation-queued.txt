@@ -1,0 +1,25 @@
+Detector events per fault, STARVATION extended to queued senders (4.5 s window each)
+INJECT_IPC_FLOOD 20   (sensor misses+drops in window: 100)
+    detector STARVATION         sensor[13250579].1 prio 15 SEND <- fault_agent[13250582] SEND prio 20  after 413 ms
+    detector STARVATION         sensor[13250579].1 prio 15 READY <- actuator[13250562] RUNNING prio 20  after 1032 ms
+    detector STARVATION         sensor[13250579].1 prio 15 READY <- controller[13250577] RUNNING prio 20  after 1445 ms
+    cleared  STARVATION         13250579 <- 13250582  held 1239 ms, active 1240 ms
+    cleared  STARVATION         13250579 <- 13250562  held 1653 ms, active 1033 ms
+    cleared  STARVATION         13250579 <- 13250577  held 1653 ms, active 620 ms
+INJECT_IPC_FLOOD 8   (sensor misses+drops in window: 0)
+INJECT_CPU_HOG   (sensor misses+drops in window: 100)
+    detector STARVATION         devb-virtio[45063].4 prio 21 READY <- fault_agent[13250582] RUNNING prio 25  after 429 ms
+    detector STARVATION         io-sock[143372].15 prio 21 READY <- fault_agent[13250582] RUNNING prio 25  after 429 ms
+    detector STARVATION         sensor[13250579].1 prio 15 READY <- fault_agent[13250582] RUNNING prio 25  after 429 ms
+    cleared  STARVATION         45063 <- 13250582  held 1937 ms, active 1924 ms
+    cleared  STARVATION         143372 <- 13250582  held 1937 ms, active 1924 ms
+    cleared  STARVATION         13250579 <- 13250582  held 1937 ms, active 1924 ms
+INJECT_CPU_HOG sporadic   (sensor misses+drops in window: 0)
+INJECT_INVERSION   (sensor misses+drops in window: 7)
+INJECT_INVERSION inherit   (sensor misses+drops in window: 5)
+INJECT_FREEZE   (sensor misses+drops in window: 125)
+INJECT_HOSTAGE   (sensor misses+drops in window: 10)
+    detector HOSTAGE            sensor[13250579].1 prio 15 REPLY <- controller[13250577] STOPPED prio 15  after 45 ms
+    hostage: held_ms 155 freed_by 'server killed'
+    cleared  HOSTAGE            13250579 <- 13250577  held 102 ms, active 113 ms
+INJECT_KILL   (sensor misses+drops in window: 1)

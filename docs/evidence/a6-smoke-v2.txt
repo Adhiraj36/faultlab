@@ -1,0 +1,67 @@
+
+[GET_PROCS] (from /proc/<pid>/ctl via devctl)
+  actuator     pid 14450690  threads RR 15
+  controller   pid 14450705  threads RR 15
+  sensor       pid 14450707  threads FIFO 15
+  ham          pid 14381079  threads RR 10, RR 10, RR 253, RR 253, RR 10, RR 10, RR 10, RR 10
+  watchdog     pid 14430229  threads RR 10
+  fault_agent  pid 14450710  threads RR 10, FIFO 45
+
+[baseline, 3 s] 150 frames sent, 0 deadline misses (late + dropped), states {'OK': 150}
+  OK-frame round trip: avg 307 us, max 512 us
+
+[INJECT_KILL, 3 s] 150 frames sent, 2 deadline misses (late + dropped), states {'OK': 148, 'RECOVERING': 2}
+  OK-frame round trip: avg 337 us, max 4116 us
+  event: {'event': 'fault_injected', 'fault': 'KILL', 'pid': 14450705, 'target': 'controller', 'prio': 0, 'policy': '', 'channel': '', 'server_monitor': 0}
+  event: {'event': 'controller_restarted', 'recovery_engine': 'QNX_HAM', 'old_pid': 14450705, 'new_pid': 14536721, 'recovered': 1, 'recovery_ms': 32.113}
+
+[INJECT_FREEZE, 4 s] 116 frames sent, 125 deadline misses (late + dropped), states {'OK': 74, 'STALLED': 41, 'DEGRADED': 1}
+  OK-frame round trip: avg 334 us, max 668 us
+  event: {'event': 'fault_injected', 'fault': 'FREEZE', 'pid': 14536721, 'target': 'controller', 'prio': 0, 'policy': '', 'channel': '', 'server_monitor': 0}
+  event: {'event': 'fault_cleared', 'fault': 'FREEZE', 'pid': 14536721, 'prio': 0, 'msgs': 0, 'ms': 2500}
+
+[INJECT_CPU_HOG, 5 s] 152 frames sent, 100 deadline misses (late + dropped), states {'OK': 151, 'DEGRADED': 1}
+  OK-frame round trip: avg 302 us, max 483 us
+  event: {'event': 'fault_injected', 'fault': 'CPU_HOG', 'pid': 14450710, 'target': 'fault_agent', 'prio': 25, 'policy': 'SCHED_FIFO', 'channel': '', 'server_monitor': 0}
+  event: {'event': 'detector', 'rule': 'STARVATION', 'client': 'io-sock', 'client_pid': 143372, 'tid': 15, 'client_prio': 21, 'client_state': 'READY', 'server': 'fault_agent', 'server_pid': 14450710, 'server_state': 'RUNNING', 'server_prio': 25, 'blocked_ms': 436, 'samples': 1}
+  event: {'event': 'detector', 'rule': 'STARVATION', 'client': 'sensor', 'client_pid': 14450707, 'tid': 1, 'client_prio': 15, 'client_state': 'READY', 'server': 'fault_agent', 'server_pid': 14450710, 'server_state': 'RUNNING', 'server_prio': 25, 'blocked_ms': 436, 'samples': 1}
+  event: {'event': 'detector', 'rule': 'STARVATION', 'client': 'devb-virtio', 'client_pid': 45063, 'tid': 2, 'client_prio': 21, 'client_state': 'READY', 'server': 'fault_agent', 'server_pid': 14450710, 'server_state': 'RUNNING', 'server_prio': 25, 'blocked_ms': 436, 'samples': 1}
+  event: {'event': 'fault_cleared', 'fault': 'CPU_HOG', 'pid': 14450710, 'prio': 25, 'msgs': 0, 'ms': 2000}
+  event: {'event': 'detector_cleared', 'rule': 'STARVATION', 'client_pid': 143372, 'tid': 0, 'server_pid': 14450710, 'held_ms': 1735, 'active_ms': 1713}
+  event: {'event': 'detector_cleared', 'rule': 'STARVATION', 'client_pid': 14450707, 'tid': 0, 'server_pid': 14450710, 'held_ms': 1735, 'active_ms': 1713}
+  event: {'event': 'detector_cleared', 'rule': 'STARVATION', 'client_pid': 45063, 'tid': 0, 'server_pid': 14450710, 'held_ms': 1299, 'active_ms': 1277}
+
+[INJECT_IPC_FLOOD (8 threads, prio 8), 3 s] 150 frames sent, 0 deadline misses (late + dropped), states {'OK': 150}
+  OK-frame round trip: avg 242 us, max 528 us
+  event: {'event': 'fault_injected', 'fault': 'IPC_FLOOD', 'pid': 14536721, 'target': 'controller', 'prio': 8, 'policy': '', 'channel': '', 'server_monitor': 0}
+  event: {'event': 'fault_cleared', 'fault': 'IPC_FLOOD', 'pid': 14536721, 'prio': 8, 'msgs': 16575, 'ms': 2000}
+
+[INJECT_IPC_FLOOD 20 (flood outranks the sensor), 3 s] 84 frames sent, 100 deadline misses (late + dropped), states {'OK': 50, 'STALLED': 33, 'DEGRADED': 1}
+  OK-frame round trip: avg 274 us, max 398 us
+  event: {'event': 'fault_injected', 'fault': 'IPC_FLOOD', 'pid': 14536721, 'target': 'controller', 'prio': 20, 'policy': '', 'channel': '', 'server_monitor': 0}
+  event: {'event': 'detector', 'rule': 'STARVATION', 'client': 'sensor', 'client_pid': 14450707, 'tid': 1, 'client_prio': 15, 'client_state': 'SEND', 'server': 'fault_agent', 'server_pid': 14450710, 'server_state': 'SEND', 'server_prio': 20, 'blocked_ms': 620, 'samples': 1}
+  event: {'event': 'detector', 'rule': 'STARVATION', 'client': 'sensor', 'client_pid': 14450707, 'tid': 1, 'client_prio': 15, 'client_state': 'READY', 'server': 'actuator', 'server_pid': 14450690, 'server_state': 'RUNNING', 'server_prio': 20, 'blocked_ms': 828, 'samples': 1}
+  event: {'event': 'detector', 'rule': 'STARVATION', 'client': 'sensor', 'client_pid': 14450707, 'tid': 1, 'client_prio': 15, 'client_state': 'READY', 'server': 'controller', 'server_pid': 14536721, 'server_state': 'RUNNING', 'server_prio': 20, 'blocked_ms': 828, 'samples': 1}
+  event: {'event': 'detector_cleared', 'rule': 'STARVATION', 'client_pid': 14450707, 'tid': 0, 'server_pid': 14450690, 'held_ms': 828, 'active_ms': 414}
+  event: {'event': 'detector_cleared', 'rule': 'STARVATION', 'client_pid': 14450707, 'tid': 0, 'server_pid': 14536721, 'held_ms': 828, 'active_ms': 414}
+  event: {'event': 'detector', 'rule': 'STARVATION', 'client': 'sensor', 'client_pid': 14450707, 'tid': 1, 'client_prio': 15, 'client_state': 'READY', 'server': 'actuator', 'server_pid': 14450690, 'server_state': 'RUNNING', 'server_prio': 20, 'blocked_ms': 1860, 'samples': 1}
+  event: {'event': 'fault_cleared', 'fault': 'IPC_FLOOD', 'pid': 14536721, 'prio': 20, 'msgs': 17241, 'ms': 2000}
+  event: {'event': 'detector_cleared', 'rule': 'STARVATION', 'client_pid': 14450707, 'tid': 0, 'server_pid': 14450710, 'held_ms': 1654, 'active_ms': 1446}
+  event: {'event': 'detector_cleared', 'rule': 'STARVATION', 'client_pid': 14450707, 'tid': 0, 'server_pid': 14450690, 'held_ms': 1860, 'active_ms': 417}
+
+=== Smoke test ===
+  PASS  PING answered with PONG
+  PASS  GET_PROCS: pipeline listed, sensor is SCHED_FIFO priority 15
+  PASS  baseline: frames flowing, zero deadline misses
+  PASS  kill: controller restarted by QNX_HAM, recovery_ms logged
+  PASS  kill: pipeline back to OK afterwards
+  PASS  freeze: sensor reported STALLED (blocked MsgSend timed out)
+  PASS  freeze: pipeline back to OK after SIGCONT
+  PASS  cpu hog: deadline misses detected
+  PASS  cpu hog: pipeline back to OK afterwards
+  PASS  ipc flood: 16575 low-priority messages hit the controller in 2 s
+  PASS  ipc flood: priority-ordered IPC kept the sensor at zero misses
+  PASS  contrast: a prio-20 flood DOES starve the sensor
+  PASS  GET_TELEMETRY returned recent lines
+
+13/13 checks passed

@@ -16,8 +16,11 @@
  *                       for 3 samples in a row (inheritance is off, something in between runs)
  *   DEADLOCK            a cycle of processes in which every thread is SEND/REPLY-blocked, 2 samples
  *   LONG_BLOCK          SEND- or REPLY-blocked >= 1 s on a server that isn't receiving
- *   STARVATION          a thread raised above the default prio 10 READY for 3 samples in a row; one
- *                       episode per process RUNNING above it meanwhile (the "server" fields name it)
+ *   STARVATION          a thread raised above the default prio 10 kept waiting for 3 samples: READY
+ *                       while threads above it run, or SEND-blocked in a server's queue behind
+ *                       higher-priority senders. One episode per process running or queued ahead of
+ *                       it (the "server" fields name that process); a single sample without the
+ *                       condition doesn't end it (a periodic thread sleeps between attempts)
  * While some client is REPLY-blocked on a server that isn't receiving (a possible hostage or
  * inversion), the sampler runs every 50 ms instead of every period, so short episodes are caught. */
 #include <devctl.h>
@@ -54,7 +57,7 @@ struct thr  { pid_t pid, on; int tid, chid; uint8_t state, prio, rprio, policy; 
 struct proc { pid_t pid; char name[32]; };
 struct snap { uint64_t t_ms; int nthr, nproc; struct thr t[MAX_THR]; struct proc p[MAX_PROC]; };
 struct hist { uint64_t t_ms; int n; struct thr t[HIST_THR]; };
-struct ep   { int used, fired, hit, rule, seen, tid; pid_t pid, server; uint32_t ms; uint64_t since, first_ms; };
+struct ep   { int used, fired, hit, miss, rule, seen, tid; pid_t pid, server; uint32_t ms; uint64_t since, first_ms; };
 
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;   /* QNX mutexes inherit priority */
 static struct snap snaps[2], probe, *cur = &snaps[0];      /* probe: bg_held_by()'s own scan */
@@ -191,7 +194,7 @@ static struct ep *episode(int rule, pid_t pid, int tid, pid_t server, int create
 static void hit(struct ep *e, const struct snap *s, uint64_t since)
 {
     if (!e->seen++) e->since = since;
-    e->hit = 1, e->ms = (uint32_t)(s->t_ms - e->since);
+    e->hit = 1, e->miss = 0, e->ms = (uint32_t)(s->t_ms - e->since);
 }
 
 static void fire(struct ep *e, const struct snap *s, const struct thr *c, struct view v)
@@ -229,16 +232,18 @@ static void detect(const struct snap *s)
         hit(e, s, s->t_ms - c->ms);
         if (!e->fired && e->seen >= (rule == INVERSION ? INV_SAMPLES : 1)) fire(e, s, c, v);
     }
-    /* STARVATION: a READY streak of 3 samples, and every process running above the thread meanwhile. */
+    /* STARVATION: a waiting streak of 3 samples, and every process running (or queued) ahead of it. */
     for (int i = 0; i < s->nthr; i++) {
         const struct thr *c = &s->t[i];
-        if (c->state != STATE_READY || c->prio <= STARVE_PRIO) continue;
+        int queued = c->state == STATE_SEND && c->on > 0;
+        if ((c->state != STATE_READY && !queued) || c->prio <= STARVE_PRIO) continue;
         struct ep *streak = episode(READY_STREAK, c->pid, c->tid, 0, 1);
         if (!streak) continue;
         hit(streak, s, s->t_ms);
         for (int j = 0; streak->seen >= INV_SAMPLES && j < s->nthr; j++) {
             const struct thr *r = &s->t[j];
-            if (r->state != STATE_RUNNING || r->prio <= c->prio || (r->pid == self && r->tid == sampler_tid)
+            int ahead = queued ? r->state == STATE_SEND && r->on == c->on : r->state == STATE_RUNNING;
+            if (!ahead || r->prio <= c->prio || (r->pid == self && r->tid == sampler_tid)
                 || (r->pid == 1 && r->prio == prio)) continue;   /* (procnto's worker serving our devctl) */
             struct ep *e = episode(STARVATION, c->pid, 0, r->pid, 1);   /* one per pair of processes */
             if (!e || e->hit) continue;
@@ -270,7 +275,7 @@ static void detect(const struct snap *s)
     }
     for (int i = 0; i < 64; i++) {
         struct ep *e = &eps[i];
-        if (!e->used || e->hit) continue;
+        if (!e->used || e->hit || ((e->rule == STARVATION || e->rule == READY_STREAK) && !e->miss++)) continue;
         if (e->fired)
             log_json(EVENTS_LOG, "\"event\":\"detector_cleared\",\"rule\":\"%s\",\"client_pid\":%d,\"tid\":%d,"
                      "\"server_pid\":%d,\"held_ms\":%u,\"active_ms\":%llu", rule_name[e->rule], e->pid, e->tid,

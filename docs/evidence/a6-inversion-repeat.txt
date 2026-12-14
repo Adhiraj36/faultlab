@@ -1,0 +1,11 @@
+INJECT_INVERSION / inherit, alternating, after other faults; stream only (no request during the hog)
+INJECT_IPC_FLOOD 20        frames 133 misses 100 worst rtt    53.7 ms  detectors ['STARVATION@414ms', 'STARVATION@1445ms']
+INJECT_INVERSION           frames 251 misses   7 worst rtt     1.3 ms  detectors []
+INJECT_INVERSION inherit   frames 250 misses   8 worst rtt     1.5 ms  detectors []
+INJECT_CPU_HOG sporadic    frames 250 misses   0 worst rtt     4.7 ms  detectors []
+INJECT_INVERSION           frames 153 misses 101 worst rtt  1968.6 ms  detectors ['PRIORITY_INVERSION@166ms']
+INJECT_INVERSION inherit   frames 251 misses   6 worst rtt     1.1 ms  detectors []
+INJECT_INVERSION           frames 151 misses 101 worst rtt  1970.9 ms  detectors ['PRIORITY_INVERSION@252ms']
+INJECT_HOSTAGE             frames 245 misses  10 worst rtt     1.6 ms  detectors ['HOSTAGE@88ms']
+INJECT_INVERSION           frames 151 misses 102 worst rtt  1982.6 ms  detectors ['PRIORITY_INVERSION@288ms']
+INJECT_INVERSION inherit   frames 250 misses   7 worst rtt     2.8 ms  detectors []
