@@ -180,8 +180,9 @@ function layout(m, open, width) {
   // 5. x per column; y: each box level with the middle of the boxes that wait on it, if there is room.
   const colW = cols.map((c) => Math.max(...c.map((id) => box.get(id).w)));
   const sumW = colW.reduce((a, b) => a + b, 0);
-  const gap = cols.length > 1 ? Math.min(GAP_MAX, Math.max(GAP_MIN, (width - 2 * MARGIN - sumW) / (cols.length - 1))) : 0;
-  let x = MARGIN;
+  const side = back.size ? 56 : 0;      // room for a cycle-closing edge to turn round on either side
+  const gap = cols.length > 1 ? Math.min(GAP_MAX, Math.max(GAP_MIN, (width - 2 * (MARGIN + side) - sumW) / (cols.length - 1))) : 0;
+  let x = MARGIN + side;
   cols.forEach((c, k) => {
     for (const id of c) box.get(id).x = x;
     x += colW[k] + gap;
@@ -229,7 +230,7 @@ function layout(m, open, width) {
     return { e, back: true, lx: (x1 + x2) / 2, ly: yb, anchor: 'middle',
       d: `M${x1},${y1} C${x1 + 70},${y1} ${x1 + 70},${yb} ${x1},${yb} L${x2},${yb} C${x2 - 70},${yb} ${x2 - 70},${y2} ${x2 - 1},${y2}` };
   });
-  return { W: Math.max(...ids.map((id) => box.get(id).x + box.get(id).w)) + MARGIN, H: floor + LANE * lanes + MARGIN, box, lines };
+  return { W: Math.max(...ids.map((id) => box.get(id).x + box.get(id).w)) + MARGIN + side, H: floor + LANE * lanes + MARGIN, box, lines };
 }
 
 function edgeLabel(e) {
@@ -313,7 +314,7 @@ function Node({ p, b, isOpen, onToggle, name, isObserver, alerts }) {
       {isOpen && (
         <g transform={`translate(0,${b.tableAt})`}>
           <line x1={8} x2={b.w - 8} y1={0} y2={0} stroke={C.line} />
-          {[['tid', 32, 'end'], ['state', 40], ['prio/base', 124], ['pol', 182], ['blocked · on', 214]].map(([h, hx, a]) => (
+          {[['tid', 32, 'end'], ['state', 40], ['prio', 124], ['pol', 182], ['blocked · on', 214]].map(([h, hx, a]) => (
             <text key={h} x={hx} y={14} textAnchor={a} fontSize={9} fill={C.ink3} letterSpacing="0.04em">{h.toUpperCase()}</text>
           ))}
           {p.threads.map((t, i) => {
@@ -346,7 +347,7 @@ function Chip({ p, alerts, isOpen, onToggle, name }) {
       <button type="button" onClick={() => onToggle(p.pid)} aria-expanded={isOpen}
         className={`w-full rounded-md border bg-raised px-3 py-1.5 text-left transition hover:border-ink-3 ${alerts.length ? 'border-crit' : stopped ? 'border-warn' : isOpen ? 'border-transparent' : 'border-line'}`}>
         <span className="flex items-baseline justify-between gap-2">
-          <span className="num truncate text-[13px] font-semibold text-ink">{p.name}</span>
+          <span className="num truncate text-[13px] font-semibold text-ink" title={p.name}>{p.name}</span>
           <span className="num shrink-0 text-[11px] text-ink-3">pid {p.pid} {isOpen ? '▾' : '▸'}</span>
         </span>
         <span className="num block truncate text-[11px] text-ink-2" title={sum}>{sum || 'no threads in this snapshot'}</span>
