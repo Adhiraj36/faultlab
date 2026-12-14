@@ -216,3 +216,15 @@ after recording (`./run_qnx.sh --stop`).
 - smoke_test.py: 7 new checks (STARVATION on the hog and on the prio-20 flood, GET_GRAPH covers all
   processes, hostage freed < 500 ms, inversion detected with one reported retry, inherit quiet,
   sporadic hog capped) and `--junit`. 20/20 in 45 s, exit 0 (`docs/evidence/a9-smoke-v2-checks.txt`).
+
+### 04:24–04:30 A7 capture
+- `bridge.mjs --record docs/captures/2026-12-15-live-suite-and-faults.jsonl` (2.6 MB, 3,768 records, 04:24:54–04:26:08
+  IST) while headless Chrome ran the live dashboard: a real click on Run Full Resilience Suite → **PASS 100/100**,
+  HAM restart **9.665 ms**, flood 15,911 msgs 0 misses; then over TCP: SERVER_MONITOR on, INJECT_HOSTAGE,
+  INJECT_INVERSION, INJECT_INVERSION inherit, INJECT_CPU_HOG, INJECT_CPU_HOG sporadic, INJECT_IPC_FLOOD 20,
+  INJECT_FREEZE actuator 3000. Detector events in the capture: HOSTAGE, PRIORITY_INVERSION, STARVATION.
+  Connection c=1 is a dev-mode double connect with no data; the replay uses c=2.
+- README crash cell corrected to 9.7–41 ms (the suite run's restart was faster than the earlier range).
+- mcp/TESTING.md on main still carries Session B's "tested on mock, live test pending" banner. I don't edit
+  mcp/ (rule), and feat/mcp is frozen; the live pass is in docs/evidence/a9-mcp-live-check*.txt. Adhiraj
+  can flip the banner.
