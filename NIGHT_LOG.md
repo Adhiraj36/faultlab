@@ -2,6 +2,51 @@
 
 Resume from here if context resets. Plan: [PLAN.md](PLAN.md). Branch: `v2`.
 
+## 6 PM HANDOFF (updated 04:20 IST, 15 Dec)
+
+**On `main` (after the merge below; tag `v2.0-hackathon`):** everything from v2 through A5, plus the README
+top. Live Blocking Graph for every process (`GET_GRAPH`, `GET_GRAPH_HISTORY`, 30 s flight recorder),
+detectors `HOSTAGE`, `PRIORITY_INVERSION`, `STARVATION` (READY or queued), `DEADLOCK`, `LONG_BLOCK`. Faults:
+`INJECT_KILL|FREEZE [name|pid]`, `INJECT_HOSTAGE [plain|fixed]`, `INJECT_INVERSION [inherit]`,
+`INJECT_CPU_HOG [sporadic]`, `INJECT_IPC_FLOOD [prio]`, `SERVER_MONITOR on|off`. The dashboard has the
+Blocking Graph panel, `bridge.mjs --record` and `?replay=` mode. smoke_test.py 13/13.
+**Not done:** the Resilience Matrix *view* and the new suite phases in the dashboard (the suite is still
+v1: baseline, kill, freeze, flood). The Matrix is in the README with real numbers. Codelab Module 6 is
+done only if a later section here says so. MCP (`feat/mcp`) is not merged.
+
+**Real numbers:** README "Resilience Matrix", every cell linked to `docs/evidence/`.
+
+**Bring it up for recording** (repo root; the codelab VM may hold :2222, so use 2223 if it is running):
+```
+export FAULTLAB_SSH_PORT=2223
+./run_qnx.sh --bg            # wait ~60 s for boot
+./build.sh && ./deploy.sh && ./backend.sh start
+python3 smoke_test.py        # expect 13/13, exit 0
+cd dashboard && npm start    # http://127.0.0.1:5173
+```
+Faults from a second terminal: `printf 'INJECT_HOSTAGE\n' | nc localhost 9090` (or the dashboard buttons).
+To stop: `./backend.sh stop && ./run_qnx.sh --stop`.
+
+**Best on-screen moments (each verified tonight):**
+1. Freeze the actuator: `printf 'INJECT_FREEZE actuator 6000\n' | nc localhost 9090`. Graph: sensor SEND →
+   controller REPLY → actuator STOPPED, red HOSTAGE badges (the README hero shot, 04:10).
+2. Hostage rescue: `SERVER_MONITOR off`, `INJECT_HOSTAGE` → the sensor is held ~2 s (100 drops). Then
+   `SERVER_MONITOR on`, `INJECT_HOSTAGE` → freed at ~155 ms, HAM restarts the controller in ~15 ms (Event log).
+3. Inversion: `INJECT_INVERSION` → 101 misses, PRIORITY_INVERSION in the Event log. Then `INJECT_INVERSION
+   inherit` → about 6 misses. (The dashboard freezes for 2 s during the hog: the agent's TCP thread is at
+   prio 10. Say so on camera, it's the point.) Rerun if a fixed run shows no misses (1 in 5).
+4. Starvation: `INJECT_CPU_HOG` → STARVATION for sensor, io-sock and devb-virtio, naming fault_agent;
+   `INJECT_CPU_HOG sporadic` → 0 misses.
+5. Flood: dashboard "prio 20" then IPC flood → STARVATION (sensor queued behind prio-20 senders); "prio 8" → 0 misses.
+6. Whole system toggle in the graph: all 24 processes; click procnto or io-sock to expand its threads.
+7. CI: `python3 smoke_test.py; echo $?` → 13/13, exit 0. `python3 tools/check_links.py` → 82 links, 0 failed.
+8. Kill: "Kill controller" button → HAM restart ~15–30 ms in the crash-recovery chart.
+
+**Known broken / caveats:** inversion reproduces in about 4 of 5 runs; hostage rescue fails in a minority of
+runs (released by the client's own timeout); both are in README "Honest limits". Leave the VM shut down
+after recording (`./run_qnx.sh --stop`).
+
+
 ## Environment notes
 
 - The codelab's own QEMU VM (pid 97399, started 20:44) already holds `localhost:2222`. It belongs to the
@@ -146,3 +191,16 @@ Resume from here if context resets. Plan: [PLAN.md](PLAN.md). Branch: `v2`.
   client's own 50 ms timeout freed it despite `_NTO_CHF_UNBLOCK`, and server-monitor still killed the
   controller afterwards (freed_by "server killed"). Running total: 4/24 + 1/9 runs. Cause not found.
 - Smoke after A5: 13/13.
+
+### 04:01–04:20 Insurance pass (after the usage-limit pause)
+- New rules from Adhiraj at 00:40: no subagents; README first, then merge + tag; hard stop 16:00 IST.
+- The Matrix + suite subagent died at its first step (rate limit) and changed no files.
+- Tested and committed the STARVATION queue extension: flood at 20 now detected (413–414 ms).
+- Inversion check: the first fixed-channel run after a flood showed no misses (2 of 2 times), although the
+  controller was on the fixed channel at prio 10 (read from the graph). Tried resetting the controller to
+  its base priority on the switch: no change, so I reverted it. Logged as a limit. My first probe also
+  under-counted misses: `cmd()` drops stream lines while it waits for an ack, and the ack is delayed
+  ~2 s by the hog. Fixed in the probes by never sending requests during a hog.
+- README top rewritten: pitch, platform line, problem, live hero shot (headless Chrome over CDP against
+  the live dashboard, 04:10), Resilience Matrix from evidence, For judges, honest limits, a corrected
+  verification map. tools/check_links.py: 82 links, 0 failed (fails as expected on a wrong line).
