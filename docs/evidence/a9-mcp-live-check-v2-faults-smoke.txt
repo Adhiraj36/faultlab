@@ -1,0 +1,223 @@
+agent: 127.0.0.1:9090
+tools (15): get_graph, get_graph_history, get_procs, get_report, get_telemetry, inject_cpu_hog, inject_freeze, inject_hostage, inject_inversion, inject_ipc_flood, inject_kill, ping, reset, run_smoke, server_monitor
+
+== ping {}
+{
+  "ok": true,
+  "reply": "PONG"
+}
+
+== get_procs {}
+{
+  "ok": true,
+  "hints": []
+}
+
+== get_telemetry {}
+{
+  "ok": true
+}
+
+== get_graph {}
+{
+  "ok": true,
+  "supported": true
+}
+
+== get_graph_history {"seconds": 10}
+{
+  "ok": true,
+  "supported": true
+}
+
+== get_report {"path": "docs/sample-audit-report.json"}
+{
+  "ok": true,
+  "verdict": "PASS"
+}
+
+== inject_kill {"observe_s": 3}
+{
+  "ok": true,
+  "observed": {
+    "frames": 150,
+    "states": {
+      "RECOVERING": 1,
+      "OK": 149
+    },
+    "events": [
+      "fault_injected",
+      "controller_restarted"
+    ],
+    "detections": []
+  }
+}
+
+== reset {}
+{
+  "ok": true
+}
+
+== server_monitor {"on": true}
+{
+  "ok": true,
+  "supported": true
+}
+
+== inject_hostage {"observe_s": 4}
+{
+  "ok": true,
+  "observed": {
+    "frames": 193,
+    "states": {
+      "RECOVERING": 3,
+      "OK": 190
+    },
+    "events": [
+      "controller_channel",
+      "fault_injected",
+      "hostage_taken",
+      "detector",
+      "fault_cleared",
+      "controller_restarted",
+      "detector_cleared"
+    ],
+    "detections": [
+      {
+        "ts_ms": 1797288663676,
+        "event": "detector",
+        "rule": "HOSTAGE",
+        "client": "sensor",
+        "client_pid": 17375251,
+        "tid": 1,
+        "client_prio": 15,
+        "client_state": "REPLY",
+        "server": "controller",
+        "server_pid": 17465361,
+        "server_state": "STOPPED",
+        "server_prio": 15,
+        "blocked_ms": 60,
+        "samples": 1
+      },
+      {
+        "ts_ms": 1797288663733,
+        "event": "detector_cleared",
+        "rule": "HOSTAGE",
+        "client_pid": 17375251,
+        "tid": 1,
+        "server_pid": 17465361,
+        "held_ms": 60,
+        "active_ms": 58
+      }
+    ]
+  }
+}
+
+== inject_inversion {"observe_s": 4}
+{
+  "ok": true,
+  "observed": {
+    "frames": 101,
+    "states": {
+      "RECOVERING": 2,
+      "STALLED": 1,
+      "OK": 98
+    },
+    "events": [
+      "controller_channel",
+      "fault_injected",
+      "detector",
+      "controller_channel",
+      "fault_cleared",
+      "detector_cleared"
+    ],
+    "detections": [
+      {
+        "ts_ms": 1797288667827,
+        "event": "detector",
+        "rule": "PRIORITY_INVERSION",
+        "client": "sensor",
+        "client_pid": 17375251,
+        "tid": 1,
+        "client_prio": 15,
+        "client_state": "REPLY",
+        "server": "controller",
+        "server_pid": 17469457,
+        "server_state": "READY",
+        "server_prio": 10,
+        "blocked_ms": 199,
+        "samples": 3
+      },
+      {
+        "ts_ms": 1797288669558,
+        "event": "detector_cleared",
+        "rule": "PRIORITY_INVERSION",
+        "client_pid": 17375251,
+        "tid": 1,
+        "server_pid": 17469457,
+        "held_ms": 1875,
+        "active_ms": 1733
+      }
+    ]
+  }
+}
+
+== inject_inversion {"inherit": true, "observe_s": 4}
+{
+  "ok": true,
+  "observed": {
+    "frames": 200,
+    "states": {
+      "RECOVERING": 2,
+      "OK": 194,
+      "DEGRADED": 4
+    },
+    "events": [
+      "controller_channel",
+      "fault_injected",
+      "controller_channel",
+      "fault_cleared"
+    ],
+    "detections": []
+  }
+}
+
+== reset {}
+{
+  "ok": true
+}
+
+== run_smoke {"junit_path": "/var/folders/st/b44pnkb95zn8s_vl7kyc2qvc0000gn/T/faultlab-smoke-junit.xml"}
+{
+  "ok": true,
+  "verdict": "PASS",
+  "passed": 13,
+  "total": 13
+}
+
+== get_report {}
+{
+  "ok": true,
+  "verdict": "PASS",
+  "passed": 13,
+  "total": 13
+}
+
+transcript: /private/tmp/claude-501/s/752811588231/scratchpad/mcp-live-v2.json
+
+=== MCP live check ===
+  PASS  ping {}
+  PASS  get_procs {}
+  PASS  get_telemetry {}
+  PASS  get_graph {}
+  PASS  get_graph_history {"seconds": 10}
+  PASS  get_report {"path": "docs/sample-audit-report.json"}
+  PASS  inject_kill {"observe_s": 3}
+  PASS  reset {}
+  PASS  server_monitor {"on": true}
+  PASS  inject_hostage {"observe_s": 4}
+  PASS  inject_inversion {"observe_s": 4}
+  PASS  inject_inversion {"inherit": true, "observe_s": 4}
+  PASS  reset {}
+  PASS  run_smoke {"junit_path": "/var/folders/st/b44pnkb95zn8s_vl7kyc2qvc0000gn/T/faultlab-smoke-junit.xml"}  (smoke verdict PASS, 13/13)
+  PASS  get_report {}  (smoke verdict PASS, 13/13)

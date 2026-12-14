@@ -9,10 +9,11 @@ top. Live Blocking Graph for every process (`GET_GRAPH`, `GET_GRAPH_HISTORY`, 30
 detectors `HOSTAGE`, `PRIORITY_INVERSION`, `STARVATION` (READY or queued), `DEADLOCK`, `LONG_BLOCK`. Faults:
 `INJECT_KILL|FREEZE [name|pid]`, `INJECT_HOSTAGE [plain|fixed]`, `INJECT_INVERSION [inherit]`,
 `INJECT_CPU_HOG [sporadic]`, `INJECT_IPC_FLOOD [prio]`, `SERVER_MONITOR on|off`. The dashboard has the
-Blocking Graph panel, `bridge.mjs --record` and `?replay=` mode. smoke_test.py 13/13.
+Blocking Graph panel, `bridge.mjs --record` and `?replay=` mode. smoke_test.py now 20 checks (20/20,
+`--junit out.xml`). The MCP server (feat/mcp, Session B) is merged after passing its live check.
 **Not done:** the Resilience Matrix *view* and the new suite phases in the dashboard (the suite is still
 v1: baseline, kill, freeze, flood). The Matrix is in the README with real numbers. Codelab Module 6 is
-done only if a later section here says so. MCP (`feat/mcp`) is not merged.
+done and pushed to the codelab (Module 6, see below).
 
 **Real numbers:** README "Resilience Matrix", every cell linked to `docs/evidence/`.
 
@@ -21,7 +22,7 @@ done only if a later section here says so. MCP (`feat/mcp`) is not merged.
 export FAULTLAB_SSH_PORT=2223
 ./run_qnx.sh --bg            # wait ~60 s for boot
 ./build.sh && ./deploy.sh && ./backend.sh start
-python3 smoke_test.py        # expect 13/13, exit 0
+python3 smoke_test.py        # expect 20/20, exit 0 (~45 s)
 cd dashboard && npm start    # http://127.0.0.1:5173
 ```
 Faults from a second terminal: `printf 'INJECT_HOSTAGE\n' | nc localhost 9090` (or the dashboard buttons).
@@ -39,7 +40,7 @@ To stop: `./backend.sh stop && ./run_qnx.sh --stop`.
    `INJECT_CPU_HOG sporadic` → 0 misses.
 5. Flood: dashboard "prio 20" then IPC flood → STARVATION (sensor queued behind prio-20 senders); "prio 8" → 0 misses.
 6. Whole system toggle in the graph: all 24 processes; click procnto or io-sock to expand its threads.
-7. CI: `python3 smoke_test.py; echo $?` → 13/13, exit 0. `python3 tools/check_links.py` → 82 links, 0 failed.
+7. CI: `python3 smoke_test.py --junit out.xml; echo $?` → 20/20, exit 0. `python3 tools/check_links.py` → 82 links, 0 failed.
 8. Kill: "Kill controller" button → HAM restart ~15–30 ms in the crash-recovery chart.
 
 **Known broken / caveats:** inversion reproduces in about 4 of 5 runs; hostage rescue fails in a minority of
@@ -204,3 +205,14 @@ after recording (`./run_qnx.sh --stop`).
 - README top rewritten: pitch, platform line, problem, live hero shot (headless Chrome over CDP against
   the live dashboard, 04:10), Resilience Matrix from evidence, For judges, honest limits, a corrected
   verification map. tools/check_links.py: 82 links, 0 failed (fails as expected on a wrong line).
+
+### 04:14–04:35 Module 6, MCP live check, smoke v2 checks
+- Codelab Module 6 pushed (codelab 32e3a13): step5-hostage-rescue, 57/2007/166 ms, 57/2002/161 ms,
+  full verify-all 5/5 PASS (53/2013/158 ms). Session B re-ran its converter; PR #158 updated.
+- MCP live check (Session B's tests/live_check.py, real agent on :9090): exit 0, 8/8 steps; with
+  `--v2-faults --smoke`: exit 0, 15/15 steps, HOSTAGE detected (blocked_ms 60), PRIORITY_INVERSION
+  (held 1875 ms), smoke through MCP 13/13 PASS. Transcripts in docs/evidence/a9-mcp-live-check*.txt.
+  feat/mcp touches only mcp/; merged into v2 with a merge commit.
+- smoke_test.py: 7 new checks (STARVATION on the hog and on the prio-20 flood, GET_GRAPH covers all
+  processes, hostage freed < 500 ms, inversion detected with one reported retry, inherit quiet,
+  sporadic hog capped) and `--junit`. 20/20 in 45 s, exit 0 (`docs/evidence/a9-smoke-v2-checks.txt`).

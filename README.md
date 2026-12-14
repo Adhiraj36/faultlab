@@ -29,9 +29,9 @@ Every number below comes from a run on QNX 8.0 in QEMU (TCG) on 14–15 Dec 2026
 | Criterion | Where to look |
 |---|---|
 | Technological implementation | The Blocking Graph reads each thread's kernel state with `devctl(DCMD_PROC_TIDSTATUS)` ([blockgraph.c:132](qnx/blockgraph.c#L132)); the SEND/REPLY edge is the `blocked.connect` pid/chid and the time comes from `nsec_since_block` ([blockgraph.c:136–138](qnx/blockgraph.c#L136-L138)). Detector rules `INVERSION` / `HOSTAGE` ([blockgraph.c:226–227](qnx/blockgraph.c#L226-L227)). The hostage is caught with `SIGSTOP` at the moment the server holds a message ([fault_agent.c:170](qnx/fault_agent.c#L170)); the rescue is the SDP's `server-monitor` ([fault_agent.c:205](qnx/fault_agent.c#L205)) answering an `_PULSE_CODE_UNBLOCK` the frozen server can't ([controller.c:33–34](qnx/controller.c#L33-L34)). |
-| Design: a complete product | Live dashboard ([BlockingGraph.jsx](dashboard/src/components/BlockingGraph.jsx)), a headless JSON protocol on TCP :9090, [smoke_test.py](smoke_test.py) as a CI gate with an exit code, capture and replay ([bridge.mjs](dashboard/bridge.mjs) `--record`, [replay.js](dashboard/src/lib/replay.js)), and raw evidence for every number ([docs/evidence/](docs/evidence/)). |
+| Design: a complete product | Live dashboard ([BlockingGraph.jsx](dashboard/src/components/BlockingGraph.jsx)), a headless JSON protocol on TCP :9090, [smoke_test.py](smoke_test.py) as a CI gate (20 checks, exit code, `--junit`), capture and replay ([bridge.mjs](dashboard/bridge.mjs) `--record`, [replay.js](dashboard/src/lib/replay.js)), and raw evidence for every number ([docs/evidence/](docs/evidence/)). |
 | Potential impact | Works on **any** process, not only the demo: `GET_GRAPH` covers all 24 processes / 122 threads of the target, faults take a name or pid, and a denylist (`procnto`, `ham`, `sshd`, `devb-`, `io-sock`, …) protects the system unless you add `force` ([fault_agent.c:49](qnx/fault_agent.c#L49)). Graph checked against `pidin`'s Blocked column: [graph_vs_pidin.py](tools/graph_vs_pidin.py), [results](docs/evidence/a1-graph-vs-pidin-flood.txt). |
-| Innovation | A live, headless, CI-ready blocking graph with detectors on kernel counts, paired with the fault that triggers each detector and the QNX remedy that clears it. `STARVATION` names who ran above the starved thread ([blockgraph.c:238–239](qnx/blockgraph.c#L238-L239), `STATE_READY` / `STATE_SEND`). Findings: a prio-25 hog also starves `io-sock` and `devb-virtio`; how `TimerTimeout` behaves in an inversion (above). No AI in the core. |
+| Innovation | A live, headless, CI-ready blocking graph with detectors on kernel counts, paired with the fault that triggers each detector and the QNX remedy that clears it. `STARVATION` names who ran above the starved thread ([blockgraph.c:238–239](qnx/blockgraph.c#L238-L239), `STATE_READY` / `STATE_SEND`). Findings: a prio-25 hog also starves `io-sock` and `devb-virtio`; how `TimerTimeout` behaves in an inversion (above). No AI in the core; an **MCP server** ([mcp/](mcp/README.md)) lets Claude Code or any MCP client run the same faults and read the graph, tested live against the QNX agent ([15/15 steps](docs/evidence/a9-mcp-live-check-v2-faults-smoke.txt)). |
 | Proof | [docs/evidence/](docs/evidence/) (raw output of every run quoted here), [NIGHT_LOG.md](NIGHT_LOG.md) (what was tried, what failed, in order), [tools/check_links.py](tools/check_links.py) (every line link in this README checked against the source). |
 
 ## Video
@@ -122,7 +122,7 @@ Then, on the Mac:
 ./run_qnx.sh --bg                # boot QNX 8.0 in QEMU (ssh on localhost:2222, fault agent on :9090)
 ./build.sh && ./deploy.sh        # compile qnx/*.c with qcc, copy into QNX (stops a running backend first)
 ./backend.sh start               # start QNX HAM, then the watchdog (--no-ham: watchdog-only fallback)
-python3 smoke_test.py            # 13 checks, incl. every fault; exit code 0 only if all pass
+python3 smoke_test.py            # 20 checks, incl. every fault and detector; exit 0 only if all pass
 cd dashboard && npm install && npm start   # dashboard on http://127.0.0.1:5173
 ```
 
@@ -132,7 +132,7 @@ From a shell, the same faults and the graph are one line each, e.g. `printf 'INJ
 
 When you're done: `./backend.sh stop` and `./run_qnx.sh --stop`.
 
-**Using it as a CI gate.** `smoke_test.py` needs nothing but Python 3 and a reachable fault agent. It exits 1 if any check fails, so any CI job that can reach a QNX target (this VM or a board) can block a merge on it. We haven't wired it into a hosted CI service: building the QNX side needs the licensed SDP.
+**Using it as a CI gate.** `smoke_test.py` needs nothing but Python 3 and a reachable fault agent. It exits 1 if any check fails, and `--junit out.xml` writes JUnit XML for CI test views ([a real one](docs/evidence/a9-smoke-junit.xml), 20/20 in 45 s), so any CI job that can reach a QNX target (this VM or a board) can block a merge on it. We haven't wired it into a hosted CI service: building the QNX side needs the licensed SDP.
 
 ---
 
@@ -191,7 +191,8 @@ faultlab/
 ├── run_qnx.sh           boot / stop the QNX VM in QEMU (FAULTLAB_SSH_PORT, default 2222)
 ├── build.sh, deploy.sh  compile with qcc (local, or in the SDP container), copy into QNX
 ├── backend.sh           start / stop / status / logs for the programs inside QNX
-├── smoke_test.py        end-to-end checks, CI-friendly exit code
+├── smoke_test.py        20 end-to-end checks, CI-friendly exit code, --junit out.xml
+├── mcp/                 MCP server: FaultLab's faults and graph as tools for AI assistants
 ├── NIGHT_LOG.md         the build log: decisions, measurements, failures
 └── SETUP.md             full setup log: SDP, VM image, gotchas, protocol, lessons learned
 ```

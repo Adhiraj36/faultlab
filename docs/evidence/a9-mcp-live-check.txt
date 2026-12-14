@@ -1,0 +1,71 @@
+agent: 127.0.0.1:9090
+tools (15): get_graph, get_graph_history, get_procs, get_report, get_telemetry, inject_cpu_hog, inject_freeze, inject_hostage, inject_inversion, inject_ipc_flood, inject_kill, ping, reset, run_smoke, server_monitor
+
+== ping {}
+{
+  "ok": true,
+  "reply": "PONG"
+}
+
+== get_procs {}
+{
+  "ok": true,
+  "hints": []
+}
+
+== get_telemetry {}
+{
+  "ok": true
+}
+
+== get_graph {}
+{
+  "ok": true,
+  "supported": true
+}
+
+== get_graph_history {"seconds": 10}
+{
+  "ok": true,
+  "supported": true
+}
+
+== get_report {"path": "docs/sample-audit-report.json"}
+{
+  "ok": true,
+  "verdict": "PASS"
+}
+
+== inject_kill {"observe_s": 3}
+{
+  "ok": true,
+  "observed": {
+    "frames": 149,
+    "states": {
+      "RECOVERING": 1,
+      "OK": 148
+    },
+    "events": [
+      "fault_injected",
+      "controller_restarted"
+    ],
+    "detections": []
+  }
+}
+
+== reset {}
+{
+  "ok": true
+}
+
+transcript: /private/tmp/claude-501/s/752811588231/scratchpad/mcp-live.json
+
+=== MCP live check ===
+  PASS  ping {}
+  PASS  get_procs {}
+  PASS  get_telemetry {}
+  PASS  get_graph {}
+  PASS  get_graph_history {"seconds": 10}
+  PASS  get_report {"path": "docs/sample-audit-report.json"}
+  PASS  inject_kill {"observe_s": 3}
+  PASS  reset {}

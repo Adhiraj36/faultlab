@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="faultlab-smoke" tests="20" failures="0" time="45.0">
+  <testcase classname="faultlab" name="PING answered with PONG"></testcase>
+  <testcase classname="faultlab" name="GET_PROCS: pipeline listed, sensor is SCHED_FIFO priority 15"></testcase>
+  <testcase classname="faultlab" name="baseline: frames flowing, zero deadline misses"></testcase>
+  <testcase classname="faultlab" name="kill: controller restarted by QNX_HAM, recovery_ms logged"></testcase>
+  <testcase classname="faultlab" name="kill: pipeline back to OK afterwards"></testcase>
+  <testcase classname="faultlab" name="freeze: sensor reported STALLED (blocked MsgSend timed out)"></testcase>
+  <testcase classname="faultlab" name="freeze: pipeline back to OK after SIGCONT"></testcase>
+  <testcase classname="faultlab" name="cpu hog: deadline misses detected"></testcase>
+  <testcase classname="faultlab" name="cpu hog: pipeline back to OK afterwards"></testcase>
+  <testcase classname="faultlab" name="cpu hog: STARVATION detector named what ran above the sensor (fault_agent)"></testcase>
+  <testcase classname="faultlab" name="ipc flood: 16534 low-priority messages hit the controller in 2 s"></testcase>
+  <testcase classname="faultlab" name="ipc flood: priority-ordered IPC kept the sensor at zero misses"></testcase>
+  <testcase classname="faultlab" name="contrast: a prio-20 flood DOES starve the sensor"></testcase>
+  <testcase classname="faultlab" name="contrast: STARVATION detector saw the sensor queued behind the flood"></testcase>
+  <testcase classname="faultlab" name="GET_GRAPH: every process (23), procnto and io-sock included"></testcase>
+  <testcase classname="faultlab" name="hostage: the sensor was freed in 156 ms (&lt; 500), by server killed"></testcase>
+  <testcase classname="faultlab" name="inversion: PRIORITY_INVERSION detected, 102 misses (attempt 1 of 2)"></testcase>
+  <testcase classname="faultlab" name="inversion: with inheritance, no detection and 6 misses (&lt;= 10)"></testcase>
+  <testcase classname="faultlab" name="sporadic hog: 0 misses (&lt;= 5), no STARVATION of the sensor"></testcase>
+  <testcase classname="faultlab" name="GET_TELEMETRY returned recent lines"></testcase>
+</testsuite>
