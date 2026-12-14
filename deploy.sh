@@ -9,18 +9,19 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DEST=/data/home/root/faultlab
+PORT="${FAULTLAB_SSH_PORT:-2222}"
 SSH_OPTS=(-i "$HOME/.ssh/faultlab_qnx" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10)
 
-ssh -p 2222 "${SSH_OPTS[@]}" root@localhost "mkdir -p $DEST"
+ssh -p "$PORT" "${SSH_OPTS[@]}" root@localhost "mkdir -p $DEST"
 # QNX won't overwrite a program that is running, so stop the backend first.
-if ssh -p 2222 "${SSH_OPTS[@]}" root@localhost 'pidin -f an | grep -q -E "watchdog|/ham"'; then
+if ssh -p "$PORT" "${SSH_OPTS[@]}" root@localhost 'pidin -f an | grep -q -E "watchdog|/ham"'; then
     echo "Stopping the running backend first..."
     "$HERE/backend.sh" stop >/dev/null
 fi
-scp -P 2222 -q "${SSH_OPTS[@]}" "$HERE"/qnx/build/* "root@localhost:$DEST/"
+scp -P "$PORT" -q "${SSH_OPTS[@]}" "$HERE"/qnx/build/* "root@localhost:$DEST/"
 echo "Copied qnx/build/* to $DEST on the QNX VM."
 
 if [ $# -gt 0 ]; then
     echo "--- running $* on QNX ---"
-    ssh -p 2222 "${SSH_OPTS[@]}" root@localhost "cd $DEST && ./$*"
+    ssh -p "$PORT" "${SSH_OPTS[@]}" root@localhost "cd $DEST && ./$*"
 fi

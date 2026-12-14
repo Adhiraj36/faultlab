@@ -1,7 +1,8 @@
 # FaultLab: setup log (QNX 8.0 on an Apple Silicon Mac)
 
 These are the exact steps that took us from nothing to a QNX 8.0 program running
-in QEMU on an M3 Mac. They're the raw material for the tutorial entry.
+in QEMU on an M3 Mac. They're the raw material for the companion tutorial,
+[qnx8-self-healing-ipc-codelab](https://github.com/Adhiraj36/qnx8-self-healing-ipc-codelab).
 Replace `<MYQNX_EMAIL>` and `<MYQNX_PASSWORD>` with your myQNX login.
 
 ## The big picture

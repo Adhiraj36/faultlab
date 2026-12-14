@@ -1,0 +1,53 @@
+
+[GET_PROCS] (from /proc/<pid>/ctl via devctl)
+  actuator     pid   831490  threads RR 15
+  controller   pid   917521  threads RR 15
+  sensor       pid   831507  threads FIFO 15
+  ham          pid   761879  threads RR 10, RR 10, RR 253, RR 253, RR 10, RR 10, RR 10, RR 10
+  watchdog     pid   811029  threads RR 10
+  fault_agent  pid   831510  threads RR 10
+
+[baseline, 3 s] 150 frames sent, 0 deadline misses (late + dropped), states {'OK': 150}
+  OK-frame round trip: avg 388 us, max 1398 us
+
+[INJECT_KILL, 3 s] 150 frames sent, 1 deadline misses (late + dropped), states {'OK': 149, 'RECOVERING': 1}
+  OK-frame round trip: avg 354 us, max 1218 us
+  event: {'event': 'fault_injected', 'fault': 'KILL', 'pid': 917521, 'prio': 0}
+  event: {'event': 'controller_restarted', 'recovery_engine': 'QNX_HAM', 'old_pid': 917521, 'new_pid': 921617, 'recovered': 1, 'recovery_ms': 16.147}
+
+[INJECT_FREEZE, 4 s] 117 frames sent, 125 deadline misses (late + dropped), states {'OK': 75, 'STALLED': 41, 'DEGRADED': 1}
+  OK-frame round trip: avg 403 us, max 1334 us
+  event: {'event': 'fault_injected', 'fault': 'FREEZE', 'pid': 921617, 'prio': 0}
+  event: {'event': 'fault_cleared', 'fault': 'FREEZE', 'pid': 921617, 'prio': 0, 'msgs': 0}
+
+[INJECT_CPU_HOG, 5 s] 152 frames sent, 100 deadline misses (late + dropped), states {'OK': 151, 'DEGRADED': 1}
+  OK-frame round trip: avg 316 us, max 1410 us
+  event: {'event': 'fault_injected', 'fault': 'CPU_HOG', 'pid': 831510, 'prio': 25}
+  event: {'event': 'fault_cleared', 'fault': 'CPU_HOG', 'pid': 831510, 'prio': 25, 'msgs': 0}
+
+[INJECT_IPC_FLOOD (8 threads, prio 8), 3 s] 150 frames sent, 0 deadline misses (late + dropped), states {'OK': 150}
+  OK-frame round trip: avg 308 us, max 596 us
+  event: {'event': 'fault_injected', 'fault': 'IPC_FLOOD', 'pid': 921617, 'prio': 8}
+  event: {'event': 'fault_cleared', 'fault': 'IPC_FLOOD', 'pid': 921617, 'prio': 8, 'msgs': 12282}
+
+[INJECT_IPC_FLOOD 20 (flood outranks the sensor), 3 s] 82 frames sent, 101 deadline misses (late + dropped), states {'OK': 49, 'STALLED': 32, 'DEGRADED': 1}
+  OK-frame round trip: avg 336 us, max 663 us
+  event: {'event': 'fault_injected', 'fault': 'IPC_FLOOD', 'pid': 921617, 'prio': 20}
+  event: {'event': 'fault_cleared', 'fault': 'IPC_FLOOD', 'pid': 921617, 'prio': 20, 'msgs': 13015}
+
+=== Smoke test ===
+  PASS  PING answered with PONG
+  PASS  GET_PROCS: pipeline listed, sensor is SCHED_FIFO priority 15
+  PASS  baseline: frames flowing, zero deadline misses
+  PASS  kill: controller restarted by QNX_HAM, recovery_ms logged
+  PASS  kill: pipeline back to OK afterwards
+  PASS  freeze: sensor reported STALLED (blocked MsgSend timed out)
+  PASS  freeze: pipeline back to OK after SIGCONT
+  PASS  cpu hog: deadline misses detected
+  PASS  cpu hog: pipeline back to OK afterwards
+  PASS  ipc flood: 12282 low-priority messages hit the controller in 2 s
+  PASS  ipc flood: priority-ordered IPC kept the sensor at zero misses
+  PASS  contrast: a prio-20 flood DOES starve the sensor
+  PASS  GET_TELEMETRY returned recent lines
+
+13/13 checks passed

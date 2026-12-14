@@ -7,7 +7,7 @@
 #   ./run_qnx.sh --stop    stop a background VM
 #
 # Port forwarding (only reachable from this Mac, not from your network):
-#   localhost:2222 on the Mac  ->  port 22   inside QNX (SSH login)
+#   localhost:2222 on the Mac  ->  port 22   inside QNX (SSH login; FAULTLAB_SSH_PORT=... to change)
 #   localhost:9090 on the Mac  ->  port 9090 inside QNX (FaultLab fault agent)
 #
 # Log in:  ssh -p 2222 -i ~/.ssh/faultlab_qnx root@localhost
@@ -20,6 +20,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 VM="$HERE/vm"
+SSH_PORT="${FAULTLAB_SSH_PORT:-2222}"         # deploy.sh and backend.sh read the same variable
 PIDFILE="$VM/qemu.pid"
 
 if [ "${1:-}" = "--stop" ]; then
@@ -48,7 +49,7 @@ args=(
     # at a fixed address (smem=0xa003e00, irq=79), which is QEMU's first slot.
     -drive "file=$VM/disk-qemu.img,format=raw,if=none,id=drv0"
     -device virtio-blk-device,drive=drv0
-    -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:2222-:22,hostfwd=tcp:127.0.0.1:9090-:9090"
+    -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:$SSH_PORT-:22,hostfwd=tcp:127.0.0.1:9090-:9090"
     -device virtio-net-device,netdev=net0
     -object rng-random,filename=/dev/urandom,id=rng0
     -device virtio-rng-device,rng=rng0
@@ -61,7 +62,7 @@ if [ "${1:-}" = "--bg" ]; then
     qemu-system-aarch64 "${args[@]}" -display none -monitor none \
         -serial "file:$VM/console.log" -daemonize
     echo "QNX VM booting in the background (console: vm/console.log)."
-    echo "SSH in about 30-60 s:  ssh -p 2222 -i ~/.ssh/faultlab_qnx root@localhost"
+    echo "SSH in about 30-60 s:  ssh -p $SSH_PORT -i ~/.ssh/faultlab_qnx root@localhost"
 else
     echo "Booting QNX... (quit with Ctrl-A, then X)"
     qemu-system-aarch64 "${args[@]}" -nographic -serial mon:stdio

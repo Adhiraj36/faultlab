@@ -2,6 +2,8 @@
 
 **Active Chaos Engineering & Automated CI Resilience Verification for QNX 8.0 High Availability Manager (HAM).**
 
+**QNX OS 8.0 (SDP 8.0) · Target: QEMU virt aarch64le (TCG), 2× Cortex-A57 · Toolchain: qcc 12.2.0 -Vgcc_ntoaarch64le · Host: macOS (SDP in an x86_64 Ubuntu 22.04 Docker container) or Linux x86_64**
+
 FaultLab runs a small real-time pipeline on QNX 8.0 and attacks it on purpose. The pipeline is a 50 Hz `SCHED_FIFO` sensor, a controller and an actuator, all talking over QNX native message passing. FaultLab kills the controller, freezes it, starves the CPU and floods the controller's channel, at the moment and priority you choose. It then measures what QNX did about each fault: how fast HAM brought the controller back, whether the sensor's deadlines held, and which priority each thread ran at, read live from `/proc`. Every run ends in a PASS/FAIL verdict that a person can read or a script can act on.
 
 ![FaultLab dashboard after a 30 s Resilience Suite run: 100/100 PASS, HAM recovery 16.93 ms](docs/dashboard-suite-pass.png)
@@ -14,7 +16,7 @@ FaultLab runs a small real-time pipeline on QNX 8.0 and attacks it on purpose. T
 | QNX code | 449 lines of C in [`qnx/`](qnx/): sensor, controller, actuator, watchdog, fault agent (plus the `hello_ipc.c` demo) |
 | Dashboard | React + Vite in [`dashboard/`](dashboard/), talks to QNX through a WebSocket↔TCP bridge |
 | CI gate | [`smoke_test.py`](smoke_test.py): 13 checks, exit code 0 only if all pass |
-| Companion tutorial | *qnx8-self-healing-ipc-codelab*: the same techniques, step by step |
+| Companion tutorial | [qnx8-self-healing-ipc-codelab](https://github.com/Adhiraj36/qnx8-self-healing-ipc-codelab): the same techniques, step by step |
 
 ---
 

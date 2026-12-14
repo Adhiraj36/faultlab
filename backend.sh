@@ -11,7 +11,7 @@ set -euo pipefail
 
 DIR=/data/home/root/faultlab
 qnx() {
-    ssh -p 2222 -i "$HOME/.ssh/faultlab_qnx" -o StrictHostKeyChecking=accept-new \
+    ssh -p "${FAULTLAB_SSH_PORT:-2222}" -i "$HOME/.ssh/faultlab_qnx" -o StrictHostKeyChecking=accept-new \
         -o ConnectTimeout=10 root@localhost "$@"
 }
 status() { qnx 'pidin -f an | grep -E "ham|watchdog|actuator|controller|sensor|fault_agent" || echo "(not running)"'; }
