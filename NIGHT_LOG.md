@@ -17,6 +17,8 @@ kill, freeze, flood; the v2 faults are covered by smoke_test.py and the Matrix p
 mcp/TESTING.md still says "tested on mock": the live pass is docs/evidence/a9-mcp-live-check*.txt (I don't
 edit mcp/; feat/mcp is frozen). Flip that banner yourself if you want.
 
+**VM state:** shut down cleanly at 04:38 IST (backend stopped, `sync`, `./run_qnx.sh --stop`); dev servers
+stopped. The codelab VM (Session B's, port 2222) was left alone. Nothing after this used the VM.
 **Real numbers:** README "Resilience Matrix", every cell linked to `docs/evidence/`.
 **Dashboard Resilience Matrix panel:** fills from live/replayed events (no typed-in numbers).
 **Replay page (GitHub Pages, branch gh-pages):** https://adhiraj36.github.io/faultlab/ replays
@@ -253,3 +255,10 @@ after recording (`./run_qnx.sh --stop`).
 - Honest result kept: the hostage row says "not detected". In that run the HOSTAGE detector did not fire
   (157 ms hold, 200 ms sampling); the smoke-test hostage a minute earlier was caught 26 ms after the hold.
   README "Honest limits" says so. Smoke 20/20 before the merge.
+
+### 04:36–04:40 Wrap-up
+- Did **not** add v2 phases to the dashboard's 30 s suite. The replay page re-runs the suite code against the
+  recorded capture, so new phases would break the Pages replay and risk the suite's PASS 100/100, with
+  nobody awake to catch it. v2 is covered by smoke_test.py (20 checks, `--junit`) and the Matrix panel.
+- FaultLab VM shut down cleanly (see the handoff block). This last commit is NIGHT_LOG-only; the last full
+  smoke test (20/20, docs/evidence/a6-smoke-before-matrix-merge.txt) ran on the same code.
