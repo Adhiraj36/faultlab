@@ -30,7 +30,7 @@ Resume from here if context resets. Plan: [PLAN.md](PLAN.md). Branch: `v2`.
   `tid_flags`, `timeout`. No `_NTO_TF_UNBLOCK_REQ` in the public headers; `_NTO_MI_UNBLOCK_REQ` (server-side,
   MsgInfo) and `_NTO_CHF_UNBLOCK_TIMER` (0x8000) exist.
 
-### 23:15–23:35 A1 Blocking Graph engine (commit "A1: live Blocking Graph sampler…")
+### 23:13–23:25 A1 Blocking Graph engine (commit "A1: live Blocking Graph sampler…")
 - `qnx/blockgraph.c` inside `fault_agent`: sampler `SCHED_FIFO` 45, every 200 ms, all processes (23–25
   processes, 116–125 threads on this VM). Payload: `GET_GRAPH` ≈ 12–18 KB JSON; `GET_GRAPH_HISTORY 30` ≈ 88 KB.
 - **Sampler cost (measured, TCG):** scan 14–16.5 ms avg, 25–27 ms max per full pass → duty 6.5–7.3 % of one
@@ -56,7 +56,7 @@ Resume from here if context resets. Plan: [PLAN.md](PLAN.md). Branch: `v2`.
   The VS Code QNX Toolkit's System Profiler reads .kev traces; its monitoring views list no blocking graph.
   No documented headless/CI mode. Safe README wording: "no live, headless, CI-ready blocking graph".
 
-### 23:35–00:05 A2 Hostage rescue with server-monitor (works)
+### 23:25–23:39 A2 Hostage rescue with server-monitor (works)
 - Controller takes a `CTRL_CHFLAGS` pulse → new channel with those flags, published, old destroyed (the
   sensor loses one frame reconnecting). `INJECT_HOSTAGE [target] [ms]` moves it to `_NTO_CHF_UNBLOCK`,
   then a prio-44 thread polls the server from /proc and SIGSTOPs it when no thread is RECEIVE-blocked,
@@ -81,3 +81,38 @@ Resume from here if context resets. Plan: [PLAN.md](PLAN.md). Branch: `v2`.
   client was free before the killed process left /proc).
 - After the fix: 3/3 rescued with the detector firing (blocked_ms 51–76), no false HOSTAGE during CPU hog
   or plain freeze. Smoke test 13/13.
+
+### 23:40–23:58 A3 Inversion on demand + the Experiment D control test
+- `INJECT_INVERSION [inherit]`: controller → `_NTO_CHF_FIXED_PRIORITY` channel (or a fresh flags-0 channel
+  for `inherit`, so both runs pay the same 2 reconnect frames), prio-12 `SCHED_FIFO` hog on every CPU for
+  2 s, channel restored. Evidence `docs/evidence/a3-inversion-fixed-vs-inherit.txt` (2 runs each):
+  - **fixed:** `PRIORITY_INVERSION` fired after 3 samples (sensor 15 REPLY-blocked on controller READY at
+    10, blocked_ms 237 / 344), **101 deadline misses**, worst rtt **1973 / 1983 ms**.
+  - **inherit:** no detection, **7–9 misses** (2 are the reconnects), worst rtt **1.7 ms**.
+- **A3 control test (for the codelab's Experiment D, and Session B's FIELD_NOTES).** Script and full output:
+  `docs/evidence/a3-experiment-d-control.sh` / `.txt`. The codelab's own step 2/4 programs (sensor with a
+  **10 ms** `TimerTimeout`), FaultLab VM, 4 s per scenario, chaos from t = 1 s to 3 s:
+  - **D (reproduced):** controller `-F` + hog at 12 → sensor `15f REPLY` on `controller 10r READY`,
+    `late 48 / late 50`, worst **1973959 us**.
+  - **E (control):** controller SIGSTOPped + hog at 12 → sensor SEND-blocked; `stalled 50` in each of the
+    two hog seconds, `late 0`, every frame released by its 10 ms timeout. pidin at 1.5 s: `sensor 15f
+    READY`, `controller 15r STOPPED`, chaos `12f RUNNING` / `12f READY`.
+  - **F (baseline, no hog):** identical to E (`stalled 50` per second).
+  - **Answer: yes, the 10 ms TimerTimeout still fires under the prio-12 hog.** The timer and the sensor's
+    ability to run are fine; what fails in D is releasing a client that is REPLY-blocked on a server that
+    is READY but starved.
+- Two more FaultLab runs pin it down (3/3 each, 50 ms timeout, server frozen *while holding* the message):
+  - REPLY-blocked on a **STOPPED** controller, channel flags 0 (`INJECT_HOSTAGE controller 2000 plain`):
+    released at **51–53 ms** (STALLED). `docs/evidence/a3-hostage-plain-channel.txt`
+  - same with `_NTO_CHF_FIXED_PRIORITY` (`... fixed`): released at **51–52 ms**.
+    `docs/evidence/a3-hostage-fixed-channel.txt`. So the fixed-priority flag is not the cause either.
+  - Kernel count during the fixed inversion: never restarted (detector cleared with held_ms 1876 after 1.7 s
+    active), while in a hostage the count restarts at the timeout. Consistent with the timeout's unblock
+    not being processed while the client is REPLY-blocked on a READY, starved server.
+  - **Conclusion for the codelab:** "the timeout didn't release the sensor because it was REPLY-blocked"
+    is too broad: a REPLY-blocked client of a *stopped* server IS released by the timeout (51–53 ms). The
+    observed rule (QNX 8.0 in QEMU TCG): a timeout freed a SEND-blocked client under the hog, and a
+    REPLY-blocked client of a stopped server, but not a REPLY-blocked client of a READY server that the hog
+    kept off the CPU; it was freed only when the server ran and replied (~1.97 s). We report the
+    behaviour; we have not established the kernel mechanism.
+- Smoke test after A3: 13/13.

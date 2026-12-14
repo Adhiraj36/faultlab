@@ -1,0 +1,8 @@
+INJECT_INVERSION           channel _NTO_CHF_FIXED_PRIORITY  frames   8 misses 101 (RECOVERING 2) worst rtt 1973.2 ms
+     {'event': 'detector', 'rule': 'PRIORITY_INVERSION', 'client': 'sensor', 'client_pid': 5050387, 'client_prio': 15, 'client_state': 'REPLY', 'server': 'controller', 'server_pid': 5251089, 'server_state': 'READY', 'server_prio': 10, 'blocked_ms': 237, 'samples': 3}
+     {'event': 'detector_cleared', 'rule': 'PRIORITY_INVERSION', 'client_pid': 5050387, 'server_pid': 5251089, 'held_ms': 1876, 'active_ms': 1700}
+INJECT_INVERSION inherit   channel 0                        frames 106 misses   9 (RECOVERING 2) worst rtt 1.7 ms
+INJECT_INVERSION           channel _NTO_CHF_FIXED_PRIORITY  frames   6 misses 101 (RECOVERING 1) worst rtt 1982.7 ms
+     {'event': 'detector', 'rule': 'PRIORITY_INVERSION', 'client': 'sensor', 'client_pid': 5050387, 'client_prio': 15, 'client_state': 'REPLY', 'server': 'controller', 'server_pid': 5251089, 'server_state': 'READY', 'server_prio': 10, 'blocked_ms': 344, 'samples': 3}
+     {'event': 'detector_cleared', 'rule': 'PRIORITY_INVERSION', 'client_pid': 5050387, 'server_pid': 5251089, 'held_ms': 1898, 'active_ms': 1614}
+INJECT_INVERSION inherit   channel 0                        frames 106 misses   7 (RECOVERING 2) worst rtt 1.7 ms

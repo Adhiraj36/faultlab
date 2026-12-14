@@ -1,0 +1,25 @@
+INJECT_HOSTAGE controller 2000 plain: the controller keeps its channel (flags 0), frozen while it holds the sensor's message
+   {'event': 'fault_injected', 'fault': 'HOSTAGE', 'target': 'controller', 'policy': '', 'channel': '', 'server_monitor': 1}
+   {'event': 'hostage_taken', 'tries': 2}
+   {'seq': 377, 'rtt_us': 52364, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 380, 'rtt_us': 52104, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 383, 'rtt_us': 51811, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 386, 'rtt_us': 18468, 'deadline_missed': 1, 'dropped': 1, 'state': 'DEGRADED'}
+   {'event': 'fault_cleared', 'fault': 'HOSTAGE', 'ms': 2000, 'tries': 2, 'held': 1, 'held_ms': 53, 'freed_by': 'released, server alive', 'trace': '34ms:R0'}
+---
+   {'event': 'fault_injected', 'fault': 'HOSTAGE', 'target': 'controller', 'policy': '', 'channel': '', 'server_monitor': 1}
+   {'event': 'hostage_taken', 'tries': 5}
+   {'seq': 530, 'rtt_us': 51038, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 533, 'rtt_us': 50596, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 536, 'rtt_us': 51566, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 539, 'rtt_us': 10534, 'deadline_missed': 1, 'dropped': 0, 'state': 'DEGRADED'}
+   {'event': 'fault_cleared', 'fault': 'HOSTAGE', 'ms': 2000, 'tries': 5, 'held': 1, 'held_ms': 51, 'freed_by': 'released, server alive', 'trace': '48ms:?0'}
+---
+   {'event': 'fault_injected', 'fault': 'HOSTAGE', 'target': 'controller', 'policy': '', 'channel': '', 'server_monitor': 1}
+   {'event': 'hostage_taken', 'tries': 4}
+   {'seq': 678, 'rtt_us': 51470, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 681, 'rtt_us': 52102, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 684, 'rtt_us': 51234, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 687, 'rtt_us': 19422, 'deadline_missed': 1, 'dropped': 1, 'state': 'DEGRADED'}
+   {'event': 'fault_cleared', 'fault': 'HOSTAGE', 'ms': 2000, 'tries': 4, 'held': 1, 'held_ms': 53, 'freed_by': 'released, server alive', 'trace': '41ms:?0'}
+---

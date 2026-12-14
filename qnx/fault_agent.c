@@ -8,8 +8,9 @@
  *                                (2 ms budget per 10 ms, then prio 5: the starvation guard)
  *   INJECT_IPC_FLOOD [p]         8 SCHED_RR prio-p (default 8) threads MsgSend to the controller
  *     for 2 s. QNX queues messages by priority, so the prio-15 sensor still goes first.
- *   INJECT_HOSTAGE [target] [ms] freeze a server while it holds a client's message (the controller
- *                                first moves to an _NTO_CHF_UNBLOCK channel, like a resource manager)
+ *   INJECT_HOSTAGE [target] [ms] [plain|fixed]  freeze a server while it holds a client's message
+ *                                (the controller first moves to an _NTO_CHF_UNBLOCK channel, like a
+ *                                resource manager; plain: keeps its channel; fixed: _NTO_CHF_FIXED_PRIORITY)
  *   INJECT_INVERSION [inherit]   prio-12 hog per CPU for 2 s, with the controller on an
  *                                _NTO_CHF_FIXED_PRIORITY channel (inherit: on a normal one, the control)
  *   SERVER_MONITOR on|off        run QNX's server-monitor (kills a server that ignores an unblock
@@ -236,6 +237,7 @@ static void handle(struct client *c, char *line)
     int p = k == FLOOD && arg ? atoi(arg) : 8, ms = (k == FREEZE || k == HOSTAGE) && tok[2] ? atoi(tok[2])
                                                    : k == FREEZE ? 2500 : 2000;
     int spor = k == HOG && arg && !strcmp(arg, "sporadic"), inherit = k == INVERSION && arg && !strcmp(arg, "inherit");
+    const char *opt = k == HOSTAGE && tok[3] ? tok[3] : "";
 
     if (!strcmp(cmd, "PING")) { say(fd, "PONG\n"); return; }
     if (!strcmp(cmd, "GET_PROCS")) { send_procs(fd); return; }
@@ -258,8 +260,8 @@ static void handle(struct client *c, char *line)
     else if (k == HOG) pid = getpid(), snprintf(name, sizeof name, "fault_agent");   /* hog threads live here */
     else if (k != FLOOD && k != INVERSION) pid = resolve(arg, force, name, &err);
     if ((k == FLOOD || k == INVERSION) && !err) snprintf(name, sizeof name, "controller");
-    int ctl = (k == HOSTAGE && !strcmp(name, "controller")) || k == INVERSION, flags =
-              k == HOSTAGE ? _NTO_CHF_UNBLOCK : k == INVERSION && !inherit ? _NTO_CHF_FIXED_PRIORITY : 0;
+    int ctl = (k == HOSTAGE && strcmp(opt, "plain") && !strcmp(name, "controller")) || k == INVERSION, flags =
+              k == HOSTAGE && strcmp(opt, "fixed") ? _NTO_CHF_UNBLOCK : !inherit ? _NTO_CHF_FIXED_PRIORITY : 0;
     if (!err && ctl && set_chflags(flags) != 0) err = "the controller did not move to the new channel";
     if (!err && ctl) read_channel(CONTROLLER_CH, &pid, &chid);   /* (same process, new channel) */
 

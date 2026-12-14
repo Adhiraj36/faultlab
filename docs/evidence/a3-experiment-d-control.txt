@@ -1,0 +1,45 @@
+QNX faultlab 8.0.0 2026/10/30-09:09:47EDT QEMU_virt aarch64le
+=== D. CPU hog at prio 12, inheritance OFF (controller -F)
+[sensor]  1s: ok 50  late  0  stalled  0  down 0 | worst    6841 us | controller ran at prio 10
+[control] t = 1 s: chaos hog 12
+--- pidin at t = 1.5 s, from prio 40
+     pid tid name               prio STATE          Blocked                     
+ 5533717   1 actuator            10r RECEIVE        1                           
+ 5533718   1 controller          10r READY                                      
+ 5550103   1 sensor              15f REPLY          5533718                     
+ 5574681   1 chaos               10r JOIN           2                           
+ 5574681   2 chaos               12f READY                                      
+ 5574681   3 chaos               12f RUNNING                                    
+[chaos] hog: 2 threads (1 per CPU) spun at prio 12 for 2 s
+[sensor]  2s: ok  1  late 48  stalled  1  down 0 | worst 1973959 us | controller ran at prio 10
+[sensor]  3s: ok  0  late 50  stalled  0  down 0 | worst 1026110 us | controller ran at prio 10
+[sensor]  4s: ok 48  late  2  stalled  0  down 0 | worst   35248 us | controller ran at prio 10
+=== E. CONTROL: controller SIGSTOPped + CPU hog at prio 12
+[sensor]  1s: ok 50  late  0  stalled  0  down 0 | worst    6327 us | controller ran at prio 15
+[control] t = 1 s: SIGSTOP controller
+[control] t = 1 s: chaos hog 12
+--- pidin at t = 1.5 s, from prio 40
+     pid tid name               prio STATE          Blocked                     
+ 5619733   1 actuator            15r RECEIVE        1                           
+ 5619734   1 controller          15r STOPPED                                    
+ 5636119   1 sensor              15f READY                                      
+ 5660698   1 chaos               10r JOIN           2                           
+ 5660698   2 chaos               12f READY                                      
+ 5660698   3 chaos               12f RUNNING                                    
+[sensor]  2s: ok  0  late  0  stalled 50  down 0 | worst       0 us | controller ran at prio 15
+[sensor]  3s: ok  0  late  0  stalled 50  down 0 | worst       0 us | controller ran at prio 15
+[chaos] hog: 2 threads (1 per CPU) spun at prio 12 for 2 s
+[control] t = 3 s: SIGCONT controller
+[sensor]  4s: ok 49  late  0  stalled  1  down 0 | worst    6890 us | controller ran at prio 15
+=== F. BASELINE: controller SIGSTOPped, no hog
+[sensor]  1s: ok 50  late  0  stalled  0  down 0 | worst    6090 us | controller ran at prio 15
+[control] t = 1 s: SIGSTOP controller
+--- pidin at t = 1.5 s, from prio 40
+     pid tid name               prio STATE          Blocked                     
+ 5705749   1 actuator            15r RECEIVE        1                           
+ 5705750   1 controller          15r STOPPED                                    
+ 5722135   1 sensor              15f SEND           5705750                     
+[sensor]  2s: ok  0  late  0  stalled 50  down 0 | worst       0 us | controller ran at prio 15
+[sensor]  3s: ok  0  late  0  stalled 50  down 0 | worst       0 us | controller ran at prio 15
+[control] t = 3 s: SIGCONT controller
+[sensor]  4s: ok 49  late  0  stalled  1  down 0 | worst    6696 us | controller ran at prio 15

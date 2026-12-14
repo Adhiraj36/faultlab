@@ -1,0 +1,23 @@
+INJECT_HOSTAGE controller 2000 fixed: controller on a _NTO_CHF_FIXED_PRIORITY channel (no _NTO_CHF_UNBLOCK), frozen while it holds the sensor's message
+   {'event': 'fault_injected', 'fault': 'HOSTAGE', 'target': 'controller', 'policy': '', 'channel': '_NTO_CHF_FIXED_PRIORITY', 'server_monitor': 1}
+   {'event': 'hostage_taken', 'tries': 4}
+   {'event': 'detector', 'rule': 'HOSTAGE', 'client': 'sensor', 'client_prio': 15, 'client_state': 'REPLY', 'server': 'controller', 'server_state': 'STOPPED', 'server_prio': 15, 'blocked_ms': 25, 'samples': 1}
+   {'seq': 379, 'rtt_us': 51087, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 382, 'rtt_us': 51614, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 385, 'rtt_us': 51274, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'event': 'fault_cleared', 'fault': 'HOSTAGE', 'ms': 2000, 'tries': 4, 'held': 1, 'held_ms': 52, 'freed_by': 'released, server alive', 'trace': '40ms:R0'}
+---
+   {'event': 'fault_injected', 'fault': 'HOSTAGE', 'target': 'controller', 'policy': '', 'channel': '_NTO_CHF_FIXED_PRIORITY', 'server_monitor': 1}
+   {'event': 'hostage_taken', 'tries': 7}
+   {'seq': 533, 'rtt_us': 51378, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 536, 'rtt_us': 51103, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 539, 'rtt_us': 50569, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'event': 'fault_cleared', 'fault': 'HOSTAGE', 'ms': 2000, 'tries': 7, 'held': 1, 'held_ms': 53, 'freed_by': 'released, server alive', 'trace': '41ms:?0'}
+---
+   {'event': 'fault_injected', 'fault': 'HOSTAGE', 'target': 'controller', 'policy': '', 'channel': '_NTO_CHF_FIXED_PRIORITY', 'server_monitor': 1}
+   {'event': 'hostage_taken', 'tries': 10}
+   {'seq': 684, 'rtt_us': 51466, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 687, 'rtt_us': 51633, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'seq': 690, 'rtt_us': 51527, 'deadline_missed': 1, 'dropped': 2, 'state': 'STALLED'}
+   {'event': 'fault_cleared', 'fault': 'HOSTAGE', 'ms': 2000, 'tries': 10, 'held': 1, 'held_ms': 53, 'freed_by': 'released, server alive', 'trace': '42ms:?0'}
+---
