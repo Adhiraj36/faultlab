@@ -38,16 +38,18 @@ the check passes, or when you can show the user exactly which evidence still fai
 |---|---|---|
 | `ping` | no | first call; ok=false means QNX or the backend is down |
 | `get_procs` | no | live threads: prio right now (inherited included), policy, state; `hints` flags known failure patterns |
-| `get_graph` | no | who is SEND/REPLY-blocked on whom. If it returns `supported: false`, use its `fallback` (states only, no edges) |
-| `get_telemetry` | no | recent frames (OK/DEGRADED/STALLED/RECOVERING, misses) and events (`controller_restarted` with `recovery_ms`) |
-| `inject_kill` / `inject_freeze` / `inject_cpu_hog` / `inject_ipc_flood(prio)` | **yes** | one fault, then `observe_s` seconds of telemetry and events |
-| `inject_hostage` / `inject_inversion` | **yes** | only if this agent build supports them (`supported: false` otherwise) |
+| `get_graph(scope)` | no | who is SEND/REPLY-blocked on whom, `pipeline` or `all`. If it returns `supported: false`, use its `fallback` (states only, no edges) |
+| `get_graph_history(seconds)` | no | the agent's flight recorder: how the blocking evolved during the last fault |
+| `get_telemetry` | no | recent frames (OK/DEGRADED/STALLED/RECOVERING, misses), events (`controller_restarted` with `recovery_ms`) and `detections` (HOSTAGE, PRIORITY_INVERSION, DEADLOCK, LONG_BLOCK) |
+| `inject_kill(target, force)` / `inject_freeze(target, ms, force)` / `inject_cpu_hog(policy, prio)` / `inject_ipc_flood(prio)` | **yes** | one fault, then `observe_s` seconds of telemetry and events. Without a target, the controller |
+| `inject_hostage(server, ms)` / `inject_inversion(mode, hog_prio)` | **yes** | agent v2 only (`supported: false` otherwise). `inversion` with `fixed` must raise PRIORITY_INVERSION; with `inherit` it must not |
 | `reset` | ends a fault | after anything that looks stuck |
 | `run_smoke` | **yes**, ~30 s | the CI gate: 13 checks, every fault, verdict PASS only on exit 0 |
 | `get_report` | no | the last `run_smoke` result, or a dashboard audit export by `path` |
 
 Fault tools hit a live system. On a shared VM or a board, say what you will inject before you
-do it. Never run them in parallel: the agent runs one hog, flood or freeze at a time and
+do it. The agent refuses system processes (procnto, ham, sshd, drivers, itself) as targets;
+pass `force` only when the user named that exact target. Never run them in parallel: the agent runs one hog, flood or freeze at a time and
 rejects the next with `another fault is still running`.
 
 ## Core workflow
