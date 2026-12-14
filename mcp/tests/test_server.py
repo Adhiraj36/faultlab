@@ -25,7 +25,7 @@ SERVER = MCP_DIR / "faultlab_mcp.py"
 EXPECTED_TOOLS = {
     "ping", "get_procs", "get_telemetry", "get_graph", "get_graph_history", "inject_kill", "inject_freeze",
     "inject_cpu_hog", "inject_ipc_flood", "inject_hostage", "inject_inversion", "reset",
-    "run_smoke", "get_report",
+    "run_smoke", "get_report", "server_monitor",
 }
 
 
@@ -164,27 +164,31 @@ class AgainstMock(unittest.IsolatedAsyncioTestCase):
         h = await self.call("get_graph_history", seconds=10)
         self.assertFalse(h["supported"])
         self.assertIn("GET_GRAPH_HISTORY 10", self.mock.received)
+        m = await self.call("server_monitor", on=False)
+        self.assertFalse(m["supported"])
 
     async def test_v2_argument_forms_on_the_wire(self):
-        # Agent v2's planned syntax (Session A's PLAN.md). The replies here come from the v1
-        # agent, which ignores the arguments; only the command lines we send are checked.
-        await self.call("get_graph", scope="all")
+        # Agent v2's syntax (qnx/fault_agent.c handle() on v2). The v1 mock ignores the
+        # arguments like the v1 agent; only the command lines we send are checked here.
+        await self.call("get_graph")
         await self.call("inject_kill", target="controller", force=True, observe_s=0)
+        await self.call("inject_kill", force=True, observe_s=0)
         await self.call("inject_freeze", target=1234, ms=1000, observe_s=0)
-        await self.call("inject_cpu_hog", policy="sporadic", prio=25, observe_s=0)
-        await self.call("inject_hostage", server="controller", ms=2000, observe_s=0)
-        await self.call("inject_inversion", mode="fixed", hog_prio=12, observe_s=0)
-        await self.call("inject_inversion", mode="inherit", observe_s=0)
+        await self.call("inject_cpu_hog", sporadic=True, observe_s=0)
+        await self.call("inject_hostage", target="controller", ms=2000, channel="fixed", observe_s=0)
+        await self.call("inject_inversion", observe_s=0)
+        await self.call("inject_inversion", inherit=True, observe_s=0)
+        await self.call("server_monitor", on=True)
         self.assertEqual(self.mock.received, [
-            "GET_GRAPH all", "GET_PROCS",   # GET_PROCS: the unsupported-graph fallback
-            "INJECT_KILL controller force", "INJECT_FREEZE 1234 1000",
-            "INJECT_CPU_HOG sporadic 25", "INJECT_HOSTAGE controller 2000",
-            "INJECT_INVERSION fixed 12", "INJECT_INVERSION inherit"])
+            "GET_GRAPH", "GET_PROCS",   # GET_PROCS: the unsupported-graph fallback
+            "INJECT_KILL controller force", "INJECT_KILL force", "INJECT_FREEZE 1234 1000",
+            "INJECT_CPU_HOG sporadic", "INJECT_HOSTAGE controller 2000 fixed",
+            "INJECT_INVERSION", "INJECT_INVERSION inherit", "SERVER_MONITOR on"])
 
     async def test_bad_arguments_never_reach_the_agent(self):
-        for tool, args in (("inject_kill", {"force": True}), ("inject_kill", {"target": "two words"}),
-                           ("inject_freeze", {"ms": 500}), ("inject_cpu_hog", {"policy": "rr"}),
-                           ("inject_inversion", {"hog_prio": 12}), ("get_graph", {"scope": "x"}),
+        for tool, args in (("inject_kill", {"target": "two words"}), ("inject_freeze", {"ms": 500}),
+                           ("inject_hostage", {"channel": "fixed"}), ("inject_hostage", {"channel": "x"}),
+                           ("inject_hostage", {"target": "controller", "ms": 0}),
                            ("get_graph_history", {"seconds": 0})):
             r = await self.call(tool, **args)
             self.assertFalse(r["ok"], (tool, args))
@@ -224,23 +228,98 @@ class AgainstMock(unittest.IsolatedAsyncioTestCase):
 
 @each_test_in_a_session
 class AgainstMockV2(unittest.IsolatedAsyncioTestCase):
-    """The mock playing agent v2, with the one recorded v2 reply (GET_GRAPH, commit 7800c45)."""
+    """The mock playing agent v2 with Session A's recordings (see fixtures/replies.json)."""
+    graph = history = None
 
     def setUp(self):
-        self.mock = MockAgent(version="v2").start()
+        self.mock = MockAgent(version="v2", graph=self.graph, history=self.history).start()
 
     def tearDown(self):
         self.mock.stop()
 
-    async def test_get_graph_passes_the_real_reply_through(self):
-        r = data(await self.s.call_tool("get_graph", {"scope": "all"}))
-        self.assertTrue(r["ok"])
-        self.assertTrue(r["supported"])
-        g = r["graph"]
-        self.assertEqual((g["ack"], g["sampler"]["prio"], g["alerts"]), ("GET_GRAPH", 45, []))
-        self.assertEqual(len(g["procs"]), 23)
-        self.assertEqual(g["procs"][0]["name"], "procnto-smp-instr")
-        self.assertEqual(self.mock.received, ["GET_GRAPH all"])   # no GET_PROCS fallback
+    async def call(self, name, **args):
+        return data(await self.s.call_tool(name, args))
+
+    async def test_get_graph_quiet(self):
+        r = await self.call("get_graph")
+        self.assertTrue(r["ok"] and r["supported"])
+        self.assertEqual((r["processes"], r["alerts"], r["sampler"]["prio"]), (23, [], 45))
+        self.assertEqual(len(r["edges"]), 2)
+        self.assertEqual(r["graph"]["ack"], "GET_GRAPH")          # the agent's JSON, unchanged
+        self.assertEqual(r["graph"]["procs"][0]["name"], "procnto-smp-instr")
+        self.assertEqual(self.mock.received, ["GET_GRAPH"])       # no GET_PROCS fallback
+
+    async def test_get_graph_history_digest(self):
+        r = await self.call("get_graph_history", seconds=12)
+        self.assertTrue(r["ok"] and r["supported"])
+        self.assertEqual(r["snapshots"], 60)
+        self.assertNotIn("history", r)
+        self.assertTrue(r["edges"])
+        full = await self.call("get_graph_history", seconds=12, full=True)
+        self.assertEqual(full["history"]["ack"], "GET_GRAPH_HISTORY")
+
+    async def test_server_monitor_on_off(self):
+        on = await self.call("server_monitor", on=True)
+        self.assertEqual((on["ack"]["running"], on["ack"]["max_unblock_ms"]), (True, 100))
+        off = await self.call("server_monitor", on=False)
+        self.assertEqual((off["ack"]["running"], off["ack"]["pid"]), (False, 0))
+
+    async def test_hostage_trials_with_server_monitor(self):
+        # A's 4 recorded trials with server-monitor on, replayed in order.
+        r = [await self.call("inject_hostage", observe_s=0.6) for _ in range(4)]
+        self.assertTrue(all(x["ok"] for x in r))
+        first = r[0]["observed"]
+        self.assertEqual(first["detections"][0]["rule"], "HOSTAGE")
+        self.assertEqual(first["detections"][0]["server_state"], "STOPPED")
+        self.assertEqual(first["detections"][1]["event"], "detector_cleared")
+        freed = [next(e["freed_by"] for e in x["observed"]["events"] if e["event"] == "fault_cleared") for x in r]
+        self.assertEqual(freed, ["released", "released", "server killed", "server killed"])
+        third = r[2]["observed"]
+        restarted = [e for e in third["events"] if e["event"] == "controller_restarted"]
+        self.assertEqual(restarted[0]["recovery_ms"], 16.352)
+        # real telemetry frames (as A's script printed them): the frame summary runs on them
+        self.assertEqual(third["frames"], 3)
+        self.assertEqual(third["states"], {"RECOVERING": 3})
+        self.assertEqual(third["deadline_misses"], 3 + 7)
+
+    async def test_hostage_without_server_monitor_waits_for_sigcont(self):
+        await self.call("server_monitor", on=False)
+        r = await self.call("inject_hostage", observe_s=0.6)
+        cleared = next(e for e in r["observed"]["events"] if e["event"] == "fault_cleared")
+        self.assertEqual((cleared["freed_by"], cleared["held_ms"]), ("SIGCONT", 2012))
+        self.assertEqual(r["ack"]["server_monitor"], 0)
+        self.assertIn("DEGRADED", r["observed"]["states"])
+
+    async def test_inversion_fixed_vs_inherit(self):
+        fixed = await self.call("inject_inversion", observe_s=0.5)
+        d = fixed["observed"]["detections"][0]
+        self.assertEqual((d["rule"], d["client"], d["client_prio"], d["client_state"]),
+                         ("PRIORITY_INVERSION", "sensor", 15, "REPLY"))
+        self.assertEqual((d["server"], d["server_state"], d["server_prio"]), ("controller", "READY", 10))
+        self.assertEqual(fixed["ack"]["channel"], "_NTO_CHF_FIXED_PRIORITY")
+        inherit = await self.call("inject_inversion", inherit=True, observe_s=0.5)
+        self.assertEqual(inherit["observed"]["detections"], [])
+        self.assertEqual(inherit["ack"]["channel"], "0")
+        self.assertEqual(self.mock.received[-3:], ["STREAM_ON", "INJECT_INVERSION inherit", "STREAM_OFF"])
+
+
+@each_test_in_a_session
+class AgainstMockV2Hostage(unittest.IsolatedAsyncioTestCase):
+    """GET_GRAPH recorded while the actuator was frozen (a1-get-graph-freeze-actuator.json)."""
+
+    def setUp(self):
+        self.mock = MockAgent(version="v2", graph="freeze-actuator").start()
+
+    def tearDown(self):
+        self.mock.stop()
+
+    async def test_graph_shows_the_chain_and_the_alert(self):
+        r = data(await self.s.call_tool("get_graph", {}))
+        self.assertEqual(r["alerts"][0]["rule"], "HOSTAGE")
+        chain = {(e["client"], e["state"], e["server"]) for e in r["edges"]}
+        self.assertIn(("sensor", "SEND", "controller"), chain)
+        self.assertIn(("controller", "REPLY", "actuator"), chain)
+        self.assertEqual([x["name"] for x in r["stopped"]], ["actuator"])
 
 
 class NoAgent(unittest.IsolatedAsyncioTestCase):

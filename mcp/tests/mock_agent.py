@@ -23,10 +23,14 @@ REAL_AGENT_PORT = 9090
 
 class MockAgent:
     def __init__(self, host: str = "127.0.0.1", port: int = 0, stream_delay: float = 0.05,
-                 version: str = "v1"):
-        """version "v1": the released agent (no GET_GRAPH). "v2": also answers the v2
-        commands that have a recorded reply ("v2:<CMD>" entries); others stay unknown."""
-        self.version = version
+                 version: str = "v1", graph: str | None = None, history: str | None = None):
+        """version "v1": the released agent (no GET_GRAPH). "v2": also answers the v2 commands
+        that have a recording ("v2:<CMD>" entries); others stay unknown. graph / history pick an
+        alternate GET_GRAPH / GET_GRAPH_HISTORY recording (e.g. "freeze-actuator", "cpu-hog").
+        A command with several recorded trials replays them in recorded order, then repeats."""
+        self.version, self.alt = version, {"GET_GRAPH": graph, "GET_GRAPH_HISTORY": history}
+        self.monitor = True              # the v2 agent starts server-monitor with itself
+        self.next_trial: dict[str, int] = {}
         if port == REAL_AGENT_PORT:
             raise SystemExit("refusing port 9090: that's the real fault agent's port")
         self.fx = json.loads(FIXTURES.read_text())
@@ -55,11 +59,29 @@ class MockAgent:
             key = cmd if cmd in self.fx else word
         if key in ("STREAM_ON", "STREAM_OFF", "RESET"):
             return [self.err["plain_ack"] % key], []
-        entry = self.fx.get(f"v2:{key}") if self.version == "v2" else None
+        entry = self.v2_entry(cmd, word) if self.version == "v2" else None
         entry = entry or self.fx.get(key)
         if entry is None or key.startswith(("_", "v2:")):
             return [self.err["unknown"] % word], []
         return list(entry["reply"]), list(entry.get("stream", []))
+
+    def v2_entry(self, cmd: str, word: str) -> dict | None:
+        if word == "SERVER_MONITOR":
+            self.monitor = cmd.split(" ")[1:2] != ["off"]
+            return self.fx.get(f"v2:SERVER_MONITOR {'on' if self.monitor else 'off'}")
+        if word == "INJECT_HOSTAGE" and {"plain", "fixed"} & set(cmd.split()):
+            return {"reply": [json.dumps({"ack": word, "ok": False, "error": f"mock: no recording for {cmd}"},
+                                         separators=(",", ":"))]}
+        name = f"{word} monitor_{'on' if self.monitor else 'off'}" if word == "INJECT_HOSTAGE" else cmd
+        entry = self.fx.get(f"v2:{name}") or self.fx.get(f"v2:{word}")
+        if entry and self.alt.get(word):
+            entry = {"reply": entry["alt"][self.alt[word]]}
+        if entry and "trials" in entry:
+            k = f"v2:{name}"
+            i = self.next_trial.get(k, 0)
+            self.next_trial[k] = (i + 1) % len(entry["trials"])
+            entry = entry["trials"][i]
+        return entry
 
     def serve_client(self, conn: socket.socket) -> None:
         streaming, buf = False, b""
@@ -113,8 +135,10 @@ def main() -> None:
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=19090)
     ap.add_argument("--version", choices=("v1", "v2"), default="v1")
+    ap.add_argument("--graph", choices=("freeze-actuator", "flood"), help="alternate GET_GRAPH recording")
+    ap.add_argument("--history", choices=("cpu-hog",), help="alternate GET_GRAPH_HISTORY recording")
     a = ap.parse_args()
-    m = MockAgent(a.host, a.port, version=a.version)
+    m = MockAgent(a.host, a.port, version=a.version, graph=a.graph, history=a.history)
     print(f"mock fault agent on {m.host}:{m.port} (replays {FIXTURES.name})", flush=True)
     try:
         m.serve_forever()

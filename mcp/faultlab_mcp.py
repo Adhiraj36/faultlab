@@ -225,6 +225,59 @@ def _procs_view(procs: list[dict]) -> tuple[list[dict], list[str]]:
     return view, hints
 
 
+def _names(graph: dict) -> dict[int, str]:
+    if isinstance(graph.get("names"), dict):                          # GET_GRAPH_HISTORY
+        return {int(k): v for k, v in graph["names"].items()}
+    return {p.get("pid"): p.get("name") for p in graph.get("procs", [])}   # GET_GRAPH
+
+
+def _edge(t: dict, pid: int, names: dict[int, str]) -> dict:
+    return {"client": names.get(pid, "?"), "client_pid": pid, "tid": t.get("tid"),
+            "state": t.get("state"), "prio": t.get("prio"),
+            "server": names.get(t.get("on"), "?"), "server_pid": t.get("on"),
+            "chid": t.get("chid"), "blocked_ms": t.get("ms")}
+
+
+def _graph_digest(g: dict) -> dict:
+    """Blocked-on edges (threads with "on"), STOPPED and READY threads, from a GET_GRAPH reply."""
+    names = _names(g)
+    edges, stopped, ready = [], [], []
+    for p in g.get("procs", []):
+        for t in p.get("threads", []):
+            if "on" in t:
+                edges.append(_edge(t, p.get("pid"), names))
+            elif t.get("state") == "STOPPED":
+                stopped.append({"name": p.get("name"), "pid": p.get("pid"), "tid": t.get("tid"),
+                                "prio": t.get("prio")})
+            elif t.get("state") == "READY" and p.get("pid") != 1:   # procnto's idle threads are READY
+                ready.append({"name": p.get("name"), "pid": p.get("pid"), "tid": t.get("tid"),
+                              "prio": t.get("prio")})
+    return {"t_ms": g.get("t_ms"), "processes": len(g.get("procs", [])), "alerts": g.get("alerts", []),
+            "edges": sorted(edges, key=lambda e: e["blocked_ms"] or 0), "stopped": stopped,
+            "ready": ready, "sampler": g.get("sampler")}
+
+
+def _history_digest(h: dict) -> dict:
+    """Each distinct blocked-on edge across the snapshots: when seen, how often, longest wait."""
+    names, snaps, seen = _names(h), h.get("snaps", []), {}
+    for snap in snaps:
+        for t in snap.get("threads", []):
+            if "on" not in t:
+                continue
+            key = (t.get("pid"), t.get("tid"), t.get("on"))
+            e = seen.setdefault(key, {**_edge(t, t.get("pid"), names), "first_t_ms": snap.get("t_ms"),
+                                      "snapshots": 0, "max_blocked_ms": 0})
+            e["last_t_ms"], e["snapshots"] = snap.get("t_ms"), e["snapshots"] + 1
+            e["state"] = t.get("state")
+            e["max_blocked_ms"] = max(e["max_blocked_ms"], t.get("ms") or 0)
+    for e in seen.values():
+        e.pop("blocked_ms", None)
+    t = [x.get("t_ms") for x in snaps if x.get("t_ms") is not None]
+    return {"snapshots": len(snaps), "span_ms": (max(t) - min(t)) if t else 0,
+            "sampler": h.get("sampler"),
+            "edges": sorted(seen.values(), key=lambda e: (-e["snapshots"], e["first_t_ms"] or 0))}
+
+
 def _get_procs() -> dict:
     ack = _request("GET_PROCS")
     view, hints = _procs_view(ack.get("procs", []))
@@ -279,7 +332,8 @@ mcp = _Server(
     instructions=(
         "FaultLab drives a QNX 8.0 real-time pipeline (a SCHED_FIFO 15 sensor at 50 Hz, a controller, "
         "an actuator; QNX HAM restarts the controller) through its fault agent. Read-only tools: ping, "
-        "get_procs, get_telemetry, get_graph, get_graph_history, get_report. Fault tools change the live system: "
+        "get_procs, get_telemetry, get_graph, get_graph_history, get_report; server_monitor switches QNX's "
+        "server-monitor on or off. Fault tools change the live system: "
         "inject_kill, inject_freeze, inject_cpu_hog, inject_ipc_flood, inject_hostage, inject_inversion, "
         "reset. run_smoke runs the repo's 13-check CI gate (about 30 s, injects every fault). "
         "Numbers come from QEMU software emulation: trust behaviour, not absolute timing."
@@ -333,42 +387,41 @@ def get_telemetry() -> dict:
     return _safe(run)
 
 
-def _cmd(*parts: object) -> str:
-    """Join a command and its optional arguments, dropping trailing unset ones."""
+def _cmd(*parts: object, force: bool = False) -> str:
+    """A command and its optional positional arguments, dropping trailing unset ones. The agent
+    accepts "force" anywhere on the line (fault_agent.c handle()), so it goes last."""
     words = [str(x) for x in parts]
-    while words and words[-1] in ("", "None", "False"):
+    while words and words[-1] in ("", "None"):
         words.pop()
     if any(w in ("", "None") for w in words):
         raise ValueError("an optional argument was given without the one before it "
-                         "(e.g. ms or force without a target)")
-    return " ".join("force" if w == "True" else w for w in words)
+                         "(e.g. ms without a target, or channel without ms)")
+    return " ".join(words + (["force"] if force else []))
 
 
-def _inject_args(*parts: object, observe_s: float) -> dict:
+def _inject_args(*parts: object, observe_s: float, force: bool = False) -> dict:
     """Validate and send INJECT_<X> [args...]; unset trailing arguments are left out."""
     try:
         for v in parts[1:]:
             if isinstance(v, str) and (not v.strip() or any(c.isspace() for c in v)):
                 raise ValueError(f"{v!r}: a target must be one word (a process name or pid)")
-        cmd = _cmd(*parts)
+        cmd = _cmd(*parts, force=force)
     except ValueError as e:
         return {"ok": False, "agent": _agent(), "error": str(e)}
     return _safe(lambda: _inject(cmd, observe_s))
 
 
 @mcp.tool(annotations=RO)
-def get_graph(scope: str | None = None) -> dict:
-    """The kernel blocking graph (GET_GRAPH [pipeline|all]): every thread that is SEND- or
-    REPLY-blocked and the process it waits on, with priorities, plus any detector findings.
-    scope "pipeline" (FaultLab's processes) or "all" (the whole QNX system); omit for the
-    agent's default. Use it after a FAIL, ideally while the fault is still active. The agent's
-    JSON is returned unchanged under "graph". If this agent build has no GET_GRAPH, returns
+def get_graph() -> dict:
+    """The kernel blocking graph of the whole QNX system right now (GET_GRAPH, agent v2), from a
+    sampler thread inside the agent that reads every thread from /proc every 200 ms at prio 45.
+    Returns a digest first: 'edges' (every SEND/REPLY-blocked thread, the process it waits on,
+    its priority and blocked_ms), 'stopped' and 'ready' threads, and 'alerts' (detectors:
+    HOSTAGE, PRIORITY_INVERSION, DEADLOCK, LONG_BLOCK). The agent's own JSON follows unchanged
+    under 'graph'. Use it after a FAIL, ideally while the fault is active. On a v1 agent:
     supported=false plus the state-only table from GET_PROCS (no blocked-on edges)."""
-    if scope not in (None, "pipeline", "all"):
-        return {"ok": False, "agent": _agent(), "error": 'scope must be "pipeline", "all" or omitted'}
-
     def run() -> dict:
-        ack = _request(_cmd("GET_GRAPH", scope))
+        ack = _request("GET_GRAPH")
         if _unsupported(ack):
             fallback = _get_procs()
             return {"ok": False, "supported": False, "agent": _agent(),
@@ -376,17 +429,21 @@ def get_graph(scope: str | None = None) -> dict:
                                "'unknown command'). Fallback: process states from GET_PROCS, "
                                "without blocked-on edges.",
                     "fallback": {"procs": fallback["procs"], "hints": fallback["hints"]}}
-        return {"ok": bool(ack.get("ok")), "supported": True, "agent": _agent(), "graph": ack}
+        if not ack.get("ok"):
+            return {"ok": False, "supported": True, "agent": _agent(), "error": ack.get("error"), "graph": ack}
+        return {"ok": True, "supported": True, "agent": _agent(), **_graph_digest(ack), "graph": ack}
     return _safe(run)
 
 
 @mcp.tool(annotations=RO)
-def get_graph_history(seconds: int | None = None) -> dict:
-    """The agent's flight recorder (GET_GRAPH_HISTORY [seconds]): blocking-graph snapshots from
-    the last `seconds` (the agent keeps about 30 s), recorded by a sampler that runs above the
-    injected faults, so the evidence survives a starved system. Call it right after a fault to
-    see how the blocking evolved. The agent's JSON is returned unchanged under "history";
-    supported=false if this agent build has no GET_GRAPH_HISTORY."""
+def get_graph_history(seconds: int | None = None, full: bool = False) -> dict:
+    """The agent's flight recorder (GET_GRAPH_HISTORY [seconds], agent v2): blocking-graph
+    snapshots from the last `seconds` (the agent keeps about 30 s), recorded every 200 ms by a
+    sampler at prio 45, above the injected faults, so the evidence survives a starved system.
+    Call it right after a fault. Returns a digest: every distinct blocked-on edge with when it
+    was first and last seen, in how many snapshots, and its longest blocked_ms. full=true adds
+    the agent's JSON unchanged under 'history' (large: about 60 KB for 12 s). supported=false
+    on a v1 agent."""
     if seconds is not None and not 1 <= int(seconds) <= 300:
         return {"ok": False, "agent": _agent(), "error": "seconds must be 1-300"}
 
@@ -396,7 +453,10 @@ def get_graph_history(seconds: int | None = None) -> dict:
             return {"ok": False, "supported": False, "agent": _agent(),
                     "message": "GET_GRAPH_HISTORY is not supported by this agent build "
                                "(it replied 'unknown command')."}
-        return {"ok": bool(ack.get("ok")), "supported": True, "agent": _agent(), "history": ack}
+        out = {"ok": bool(ack.get("ok")), "supported": True, "agent": _agent(), **_history_digest(ack)}
+        if full or not ack.get("ok"):
+            out["history"] = ack
+        return out
     return _safe(run)
 
 
@@ -407,10 +467,10 @@ def inject_kill(target: str | int | None = None, force: bool = False, observe_s:
     controller_restarted event with recovery_ms and recovery_engine in observed.events, and
     observed.last_state == "OK". The agent refuses system processes (procnto, ham, sshd,
     drivers, itself) unless force=true; only set force when the user asked for that exact
-    target. Agents older than v2 ignore target and always kill the controller.
+    target. A v1 agent ignores target and always kills the controller.
     observe_s (0-30, default 3): seconds to stream telemetry and events afterwards; 0 returns
     right after the ack."""
-    return _inject_args("INJECT_KILL", target, bool(force), observe_s=observe_s)
+    return _inject_args("INJECT_KILL", target, force=bool(force), observe_s=observe_s)
 
 
 @mcp.tool(annotations=FAULT)
@@ -420,27 +480,21 @@ def inject_freeze(target: str | int | None = None, ms: int | None = None, force:
     target, the controller for 2.5 s. ms sets the freeze length and needs a target. The sensor's
     TimerTimeout should turn blocked sends into STALLED frames instead of hanging, HAM must NOT
     restart a frozen process, and frames return to OK after the thaw. force: as inject_kill.
-    Agents older than v2 ignore target and ms. observe_s 0-30, default 4."""
+    A v1 agent ignores target and ms. observe_s 0-30, default 4."""
     if ms is not None and not 1 <= int(ms) <= 60000:
         return {"ok": False, "agent": _agent(), "error": "ms must be 1-60000"}
-    return _inject_args("INJECT_FREEZE", target, None if ms is None else int(ms), bool(force),
+    return _inject_args("INJECT_FREEZE", target, None if ms is None else int(ms), force=bool(force),
                         observe_s=observe_s)
 
 
 @mcp.tool(annotations=FAULT)
-def inject_cpu_hog(policy: str | None = None, prio: int | None = None, observe_s: float = 5.0) -> dict:
-    """Busy threads, one per CPU, for 2 s (INJECT_CPU_HOG [fifo|sporadic] [prio]). Default:
-    SCHED_FIFO at prio 25, above the sensor's 15, so deadline misses are expected during the
-    hog; the check is that the pipeline returns to OK afterwards. policy "sporadic" (agent v2)
-    runs the hog under SCHED_SPORADIC, which drops it to a low priority when its budget is
-    used up, so the sensor should keep more deadlines; compare misses with "fifo". prio needs
-    a policy. Agents older than v2 ignore both. observe_s 0-30, default 5."""
-    if policy not in (None, "fifo", "sporadic"):
-        return {"ok": False, "agent": _agent(), "error": 'policy must be "fifo", "sporadic" or omitted'}
-    if prio is not None and not 1 <= int(prio) <= 63:
-        return {"ok": False, "agent": _agent(), "error": "prio must be 1-63"}
-    return _inject_args("INJECT_CPU_HOG", policy, None if prio is None else int(prio),
-                        observe_s=observe_s)
+def inject_cpu_hog(sporadic: bool = False, observe_s: float = 5.0) -> dict:
+    """One busy thread per CPU at prio 25 for 2 s (INJECT_CPU_HOG [sporadic]). Default
+    SCHED_FIFO: above the sensor's 15, so deadline misses are expected during the hog; the
+    check is that the pipeline returns to OK afterwards. sporadic=true (agent v2) runs it under
+    SCHED_SPORADIC: 2 ms at prio 25 per 10 ms, then prio 5, QNX's starvation guard; compare the
+    sensor's misses with the FIFO hog. A v1 agent ignores sporadic. observe_s 0-30, default 5."""
+    return _inject_args("INJECT_CPU_HOG", "sporadic" if sporadic else None, observe_s=observe_s)
 
 
 @mcp.tool(annotations=FAULT)
@@ -456,35 +510,50 @@ def inject_ipc_flood(prio: int = 8, observe_s: float = 3.0) -> dict:
 
 
 @mcp.tool(annotations=FAULT)
-def inject_hostage(server: str | int | None = None, ms: int | None = None, observe_s: float = 5.0) -> dict:
-    """Hostage scenario (INJECT_HOSTAGE [server] [ms], agent v2): the server (default the
-    controller) is switched to an _NTO_CHF_UNBLOCK channel, the kind name_attach() and resource
-    managers use, and frozen while it holds a client's message, so the client stays
-    REPLY-blocked past its own timeout. Expect a HOSTAGE detection in observed.detections and,
-    if server-monitor is running, the server killed and restarted by HAM. ms needs a server.
-    The agent's replies are passed through unchanged; supported=false if this agent build has
-    no INJECT_HOSTAGE. observe_s 0-30, default 5."""
+def inject_hostage(target: str | int | None = None, ms: int | None = None, channel: str | None = None,
+                   force: bool = False, observe_s: float = 5.0) -> dict:
+    """Hostage scenario (INJECT_HOSTAGE [target] [ms] [plain|fixed] [force], agent v2): SIGSTOP a
+    server (default the controller) at a moment it holds a client's message, so the client is
+    REPLY-blocked on a stopped server, for ms (default 2000), then SIGCONT. For the controller,
+    the agent first moves it to an _NTO_CHF_UNBLOCK channel, the kind name_attach() and resource
+    managers use; channel "plain" keeps its own channel, "fixed" uses _NTO_CHF_FIXED_PRIORITY.
+    Events to read in observed.events: hostage_taken, fault_cleared (held_ms, freed_by:
+    "server killed" when server-monitor rescued the client, "SIGCONT" when nothing did) and
+    controller_restarted; observed.detections may hold a HOSTAGE alert. ms needs a target and
+    channel needs ms. force: as inject_kill. supported=false on a v1 agent. observe_s 0-30."""
+    if channel not in (None, "plain", "fixed"):
+        return {"ok": False, "agent": _agent(), "error": 'channel must be "plain", "fixed" or omitted'}
     if ms is not None and not 1 <= int(ms) <= 60000:
         return {"ok": False, "agent": _agent(), "error": "ms must be 1-60000"}
-    return _inject_args("INJECT_HOSTAGE", server, None if ms is None else int(ms), observe_s=observe_s)
+    return _inject_args("INJECT_HOSTAGE", target, None if ms is None else int(ms), channel,
+                        force=bool(force), observe_s=observe_s)
 
 
 @mcp.tool(annotations=FAULT)
-def inject_inversion(mode: str | None = None, hog_prio: int | None = None,
-                     observe_s: float = 5.0) -> dict:
-    """Priority-inversion scenario (INJECT_INVERSION [fixed|inherit] [hog_prio], agent v2): a hog
-    between the sensor and the controller (default prio 12) for 2 s. mode "fixed" gives the
-    controller's channel _NTO_CHF_FIXED_PRIORITY (inheritance off), so the sensor is stuck
-    REPLY-blocked on a READY controller and a PRIORITY_INVERSION detection is expected; mode
-    "inherit" keeps inheritance on and must NOT produce one. hog_prio needs a mode. The agent's
-    replies are passed through unchanged; supported=false if this agent build has no
-    INJECT_INVERSION. observe_s 0-30, default 5."""
-    if mode not in (None, "fixed", "inherit"):
-        return {"ok": False, "agent": _agent(), "error": 'mode must be "fixed", "inherit" or omitted'}
-    if hog_prio is not None and not 1 <= int(hog_prio) <= 63:
-        return {"ok": False, "agent": _agent(), "error": "hog_prio must be 1-63"}
-    return _inject_args("INJECT_INVERSION", mode, None if hog_prio is None else int(hog_prio),
-                        observe_s=observe_s)
+def inject_inversion(inherit: bool = False, observe_s: float = 5.0) -> dict:
+    """Priority-inversion scenario (INJECT_INVERSION [inherit], agent v2): a prio-12 SCHED_FIFO
+    hog on every CPU for 2 s, between the sensor (15) and the controller (10). By default the
+    controller is moved to an _NTO_CHF_FIXED_PRIORITY channel (inheritance off), so the sensor is
+    stuck REPLY-blocked on a READY controller: expect a PRIORITY_INVERSION detection and
+    deadline misses. inherit=true is the control run on a normal channel: inheritance lifts the
+    controller over the hog and no detection is expected. The channel is restored afterwards.
+    supported=false on a v1 agent. observe_s 0-30, default 5."""
+    return _inject_args("INJECT_INVERSION", "inherit" if inherit else None, observe_s=observe_s)
+
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True))
+def server_monitor(on: bool = True) -> dict:
+    """Start or stop QNX's server-monitor on the target (SERVER_MONITOR on|off, agent v2). While
+    it runs, a server that leaves a client's unblock request unanswered for 100 ms is SIGKILLed
+    (HAM then restarts it): the rescue for inject_hostage. Returns the agent's ack unchanged:
+    running, pid, max_unblock_ms. supported=false on a v1 agent."""
+    def run() -> dict:
+        ack = _request("SERVER_MONITOR on" if on else "SERVER_MONITOR off")
+        if _unsupported(ack):
+            return {"ok": False, "supported": False, "agent": _agent(),
+                    "message": "SERVER_MONITOR is not supported by this agent build."}
+        return {"ok": bool(ack.get("ok")), "supported": True, "agent": _agent(), "ack": ack}
+    return _safe(run)
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True))
