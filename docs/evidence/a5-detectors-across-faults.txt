@@ -1,0 +1,30 @@
+Detector events for each fault (4.5 s window each). held = from when the block began, active = since the detector fired
+INJECT_CPU_HOG   (sensor misses+drops in window: 100)
+    detector STARVATION         io-sock[143372].15 prio 21 READY <- fault_agent[9261078] RUNNING prio 25  after 441 ms
+    detector STARVATION         sensor[9261075].1 prio 15 READY <- fault_agent[9261078] RUNNING prio 25  after 441 ms
+    detector STARVATION         devb-virtio[45063].2 prio 21 READY <- fault_agent[9261078] RUNNING prio 25  after 445 ms
+    cleared  STARVATION         143372 <- 9261078  held 1770 ms, active 1540 ms
+    cleared  STARVATION         9261075 <- 9261078  held 1770 ms, active 1540 ms
+    cleared  STARVATION         45063 <- 9261078  held 1550 ms, active 1316 ms
+INJECT_CPU_HOG sporadic   (sensor misses+drops in window: 1)
+INJECT_IPC_FLOOD 20   (sensor misses+drops in window: 100)
+INJECT_IPC_FLOOD 8   (sensor misses+drops in window: 0)
+INJECT_INVERSION   (sensor misses+drops in window: 101)
+    detector PRIORITY_INVERSION sensor[9261075].1 prio 15 REPLY <- controller[9261073] READY prio 10  after 287 ms
+    cleared  PRIORITY_INVERSION 9261075 <- 9261073  held 1879 ms, active 1652 ms
+INJECT_INVERSION inherit   (sensor misses+drops in window: 6)
+INJECT_FREEZE   (sensor misses+drops in window: 126)
+INJECT_KILL   (sensor misses+drops in window: 1)
+INJECT_HOSTAGE   (sensor misses+drops in window: 10)
+    detector HOSTAGE            sensor[9261075].1 prio 15 REPLY <- controller[9347089] STOPPED prio 15  after 39 ms
+    hostage: held_ms 159 freed_by 'server killed'
+    cleared  HOSTAGE            9261075 <- 9347089  held 100 ms, active 119 ms
+INJECT_HOSTAGE   (sensor misses+drops in window: 10)
+    hostage: held_ms 53 freed_by 'server killed'
+INJECT_FREEZE actuator   (sensor misses+drops in window: 126)
+    detector HOSTAGE            controller[9355281].1 prio 15 REPLY <- actuator[9261058] STOPPED prio 15  after 199 ms
+    cleared  HOSTAGE            9355281 <- 9261058  held 2450 ms, active 2311 ms
+{"ts_ms":1797272737230,"event":"controller_restarted","recovery_engine":"QNX_HAM","old_pid":9347089,"new_pid":9351185,"recovered":1,"recovery_ms":12.835}
+{"ts_ms":1797272742502,"event":"fault_injected","fault":"HOSTAGE","pid":9351185,"target":"controller","prio":0,"policy":"","channel":"_NTO_CHF_UNBLOCK","server_monitor":1}
+{"ts_ms":1797272742588,"event":"hostage_taken","server_pid":9351185,"client_pid":9261075,"tid":1,"tries":3}
+{"ts_ms":1797272742735,"event":"fault_cleared","fault":"HOSTAGE","pid":9351185,"prio":0,"msgs":0,"ms":2000,"client_pid":9261075,"tid":1,"tries":3,"held":1,"held_ms":53,"freed_by":"server killed","trace":"41ms:?0"}

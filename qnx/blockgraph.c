@@ -7,7 +7,7 @@
  * (blocked.connect). Together that is the kernel's own wait-for graph, for the whole system.
  *
  * Each snapshot goes into a 30 s ring, a flight recorder that keeps the evidence even while a CPU
- * hog starves the TCP thread, and through four detectors that log {"event":"detector","rule":..}:
+ * hog starves the TCP thread, and through five detectors that log {"event":"detector","rule":..}:
  *   HOSTAGE             REPLY-blocked >= 20 ms on a server that can't make progress: none of its
  *                       threads receives, runs or is ready, nor does any server it waits on (a
  *                       frozen server, or one stuck behind one). The client's own timeout can't
@@ -16,6 +16,8 @@
  *                       for 3 samples in a row (inheritance is off, something in between runs)
  *   DEADLOCK            a cycle of processes in which every thread is SEND/REPLY-blocked, 2 samples
  *   LONG_BLOCK          SEND- or REPLY-blocked >= 1 s on a server that isn't receiving
+ *   STARVATION          a thread raised above the default prio 10 READY for 3 samples in a row; one
+ *                       episode per process RUNNING above it meanwhile (the "server" fields name it)
  * While some client is REPLY-blocked on a server that isn't receiving (a possible hostage or
  * inversion), the sampler runs every 50 ms instead of every period, so short episodes are caught. */
 #include <devctl.h>
@@ -36,9 +38,10 @@
 #define FAST_MS     50         /* sampling period while a suspicious edge exists */
 #define LONG_MS     1000
 #define INV_SAMPLES 3
+#define STARVE_PRIO 10         /* STARVATION watches threads above the default priority */
 
-enum { HOSTAGE, INVERSION, DEADLOCK, LONG_BLOCK };
-static const char *rule_name[] = { "HOSTAGE", "PRIORITY_INVERSION", "DEADLOCK", "LONG_BLOCK" };
+enum { HOSTAGE, INVERSION, DEADLOCK, LONG_BLOCK, STARVATION, READY_STREAK };   /* (the last is never logged) */
+static const char *rule_name[] = { "HOSTAGE", "PRIORITY_INVERSION", "DEADLOCK", "LONG_BLOCK", "STARVATION", "" };
 static const char *state_name[] = { "DEAD", "RUNNING", "READY", "STOPPED", "SEND", "RECEIVE", "REPLY",
     "MQ_SEND", "MQ_RECEIVE", "WAITPAGE", "SIGSUSPEND", "SIGWAITINFO", "NANOSLEEP", "MUTEX", "CONDVAR",
     "JOIN", "INTR", "SEM", "WAITCTX", "RWLOCK_RD", "RWLOCK_WR", "BARRIER", "PIPE", "?", "CREATE",
@@ -51,7 +54,7 @@ struct thr  { pid_t pid, on; int tid, chid; uint8_t state, prio, rprio, policy; 
 struct proc { pid_t pid; char name[32]; };
 struct snap { uint64_t t_ms; int nthr, nproc; struct thr t[MAX_THR]; struct proc p[MAX_PROC]; };
 struct hist { uint64_t t_ms; int n; struct thr t[HIST_THR]; };
-struct ep   { int used, fired, hit, rule, seen, tid; pid_t pid, server; uint32_t ms; uint64_t first_ms; };
+struct ep   { int used, fired, hit, rule, seen, tid; pid_t pid, server; uint32_t ms; uint64_t since, first_ms; };
 
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;   /* QNX mutexes inherit priority */
 static struct snap snaps[2], probe, *cur = &snaps[0];      /* probe: bg_held_by()'s own scan */
@@ -170,7 +173,7 @@ static int stuck(const struct snap *s, pid_t pid, int depth)
     return 1;
 }
 
-static struct ep *episode(int rule, pid_t pid, int tid, pid_t server)
+static struct ep *episode(int rule, pid_t pid, int tid, pid_t server, int create)
 {
     struct ep *free_ep = NULL;
     for (int i = 0; i < 64; i++) {
@@ -178,8 +181,17 @@ static struct ep *episode(int rule, pid_t pid, int tid, pid_t server)
         if (e->used && e->rule == rule && e->pid == pid && e->tid == tid && e->server == server) return e;
         if (!e->used && !free_ep) free_ep = e;
     }
+    if (!create) return NULL;
     if (free_ep) *free_ep = (struct ep){ .used = 1, .rule = rule, .pid = pid, .tid = tid, .server = server };
     return free_ep;
+}
+
+/* An episode seen in this snapshot. ms counts from when the block began, as of the first sample: the
+ * kernel restarts a client's own count when its timeout requests an unblock, the episode doesn't. */
+static void hit(struct ep *e, const struct snap *s, uint64_t since)
+{
+    if (!e->seen++) e->since = since;
+    e->hit = 1, e->ms = (uint32_t)(s->t_ms - e->since);
 }
 
 static void fire(struct ep *e, const struct snap *s, const struct thr *c, struct view v)
@@ -192,7 +204,7 @@ static void fire(struct ep *e, const struct snap *s, const struct thr *c, struct
     log_json(EVENTS_LOG, "\"event\":\"detector\",\"rule\":\"%s\",\"client\":\"%s\",\"client_pid\":%d,"
              "\"tid\":%d,\"client_prio\":%d,\"client_state\":\"%s\",\"server\":\"%s\",\"server_pid\":%d,"
              "\"server_state\":\"%s\",\"server_prio\":%d,\"blocked_ms\":%u,\"samples\":%d",
-             rule_name[e->rule], cl, e->pid, e->tid, c ? c->prio : 0, c ? STATE(c->state) : "",
+             rule_name[e->rule], cl, e->pid, c ? c->tid : e->tid, c ? c->prio : 0, c ? STATE(c->state) : "",
              sv, e->server, STATE(v.state), v.prio, e->ms, e->seen);
 }
 
@@ -206,15 +218,33 @@ static void detect(const struct snap *s)
         const struct thr *c = &s->t[i];
         if ((c->state != STATE_SEND && c->state != STATE_REPLY) || c->on <= 0 || (c->pid == self && c->tid == sampler_tid)) continue;
         struct view v = server_view(s, c->on, c->chid);
-        suspect |= c->state == STATE_REPLY && !v.receiving && c->ms >= 10;
+        int held = c->ms >= HOSTAGE_MS || episode(HOSTAGE, c->pid, c->tid, c->on, 0);   /* (or still held) */
         int rule = v.receiving ? -1                        /* the normal "blocking read" pattern */
                  : c->state == STATE_REPLY && v.low_ready < c->prio ? INVERSION
-                 : c->state == STATE_REPLY && c->ms >= HOSTAGE_MS && stuck(s, c->on, 4) ? HOSTAGE
+                 : c->state == STATE_REPLY && held && stuck(s, c->on, 4) ? HOSTAGE
                  : c->ms >= LONG_MS ? LONG_BLOCK : -1;
-        struct ep *e = rule < 0 ? NULL : episode(rule, c->pid, c->tid, c->on);
+        suspect |= c->state == STATE_REPLY && !v.receiving && (c->ms >= 10 || rule == HOSTAGE);
+        struct ep *e = rule < 0 ? NULL : episode(rule, c->pid, c->tid, c->on, 1);
         if (!e) continue;
-        e->hit = 1, e->seen++, e->ms = c->ms;
+        hit(e, s, s->t_ms - c->ms);
         if (!e->fired && e->seen >= (rule == INVERSION ? INV_SAMPLES : 1)) fire(e, s, c, v);
+    }
+    /* STARVATION: a READY streak of 3 samples, and every process running above the thread meanwhile. */
+    for (int i = 0; i < s->nthr; i++) {
+        const struct thr *c = &s->t[i];
+        if (c->state != STATE_READY || c->prio <= STARVE_PRIO) continue;
+        struct ep *streak = episode(READY_STREAK, c->pid, c->tid, 0, 1);
+        if (!streak) continue;
+        hit(streak, s, s->t_ms);
+        for (int j = 0; streak->seen >= INV_SAMPLES && j < s->nthr; j++) {
+            const struct thr *r = &s->t[j];
+            if (r->state != STATE_RUNNING || r->prio <= c->prio || (r->pid == self && r->tid == sampler_tid)
+                || (r->pid == 1 && r->prio == prio)) continue;   /* (procnto's worker serving our devctl) */
+            struct ep *e = episode(STARVATION, c->pid, 0, r->pid, 1);   /* one per pair of processes */
+            if (!e || e->hit) continue;
+            hit(e, s, streak->since);
+            if (!e->fired) fire(e, s, c, (struct view){ 0, 256, r->state, r->prio });
+        }
     }
     /* DEADLOCK: follow each stuck process (all threads SEND/REPLY) along its first edge. */
     int next[MAX_PROC];
@@ -233,9 +263,9 @@ static void detect(const struct snap *s)
         int q = next[p], steps = 0, low = p;
         while (q >= 0 && q != p && steps++ < s->nproc) { if (s->p[q].pid < s->p[low].pid) low = q; q = next[q]; }
         if (q != p || low != p) continue;                  /* not on a cycle, or not its lowest pid */
-        struct ep *e = episode(DEADLOCK, s->p[p].pid, 0, s->p[next[p]].pid);
+        struct ep *e = episode(DEADLOCK, s->p[p].pid, 0, s->p[next[p]].pid, 1);
         if (!e) continue;
-        e->hit = 1, e->seen++;
+        hit(e, s, s->t_ms);
         if (!e->fired && e->seen >= 2) fire(e, s, NULL, server_view(s, e->server, -1));
     }
     for (int i = 0; i < 64; i++) {

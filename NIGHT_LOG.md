@@ -116,3 +116,33 @@ Resume from here if context resets. Plan: [PLAN.md](PLAN.md). Branch: `v2`.
     kept off the CPU; it was freed only when the server ran and replied (~1.97 s). We report the
     behaviour; we have not established the kernel mechanism.
 - Smoke test after A3: 13/13.
+
+### 23:44–23:57 A5 SCHED_SPORADIC hog + STARVATION detector
+- `INJECT_CPU_HOG sporadic`: same hog, but `SCHED_SPORADIC` prio 25 with 2 ms budget per 10 ms
+  replenishment, prio 5 when the budget is spent (`docs/evidence/a5-cpu-hog-fifo-vs-sporadic.txt`, 2 runs each):
+  FIFO **100 / 101 misses**, sensor woken up to **1991 / 2004 ms** late; sporadic **1 / 0 misses**, worst
+  wake-up **9.8 / 6.0 ms** late.
+- New detector `STARVATION`: a thread above the default prio 10 READY for 3 samples in a row, one event per
+  process RUNNING above it. First version blamed procnto: the worker serving the sampler's own devctl runs at
+  the sampler's prio (45/45, so it can't be told apart by base prio); excluded pid 1 at exactly that prio.
+- `docs/evidence/a5-detectors-across-faults.txt`, one run of every fault:
+  - FIFO hog: STARVATION fired at ~441 ms for **sensor (15), io-sock (21) and devb-virtio (21)**, each naming
+    `fault_agent` RUNNING at 25. So a prio-25 hog also starves the network stack and the disk driver.
+  - silent: sporadic hog, flood at 8, inversion with inherit, KILL. Inversion fixed: only PRIORITY_INVERSION.
+  - **flood at 20: 100 misses and no detector**, because the sensor is SEND-blocked in a queue behind
+    higher-priority senders, which none of the rules covers. The Matrix shows that row's detection as the
+    priority the controller served at (from telemetry), not as a detector.
+  - plain FREEZE (SIGSTOP at a random moment): no detection this run. In the earlier run it did fire
+    HOSTAGE at 49 ms and cleared at 49 ms (the sensor's own timeout freed it). Correct: the detector can't see
+    channel flags, and the clear event's `held_ms` shows whether the timeout worked.
+- Detector fix: `held_ms` in `detector_cleared` was the kernel's last count, which restarts at the unblock
+  request and again at the server-monitor notification. A rescued hostage held 156 ms read as 46 ms. Episodes
+  now count from when the block began, and a HOSTAGE episode stays open while the client remains
+  REPLY-blocked on a stuck server even if the count drops under 20 ms. Now 100 ms for a 159 ms hostage:
+  a lower bound, within one 50 ms sample.
+- Hostage anomaly, again: 6/6 rescued in a kill-then-hostage sequence (`a5-hostage-after-kill.txt`), so
+  "fails after a restart" is **rejected**. But in the across-faults run one hostage released the sensor at
+  **41 ms** (trace `41ms:?0`, where good runs show `41ms:R0`, a count restart while still REPLY-blocked). So the
+  client's own 50 ms timeout freed it despite `_NTO_CHF_UNBLOCK`, and server-monitor still killed the
+  controller afterwards (freed_by "server killed"). Running total: 4/24 + 1/9 runs. Cause not found.
+- Smoke after A5: 13/13.

@@ -1,0 +1,7 @@
+Hypothesis: the server-monitor rescue fails on the first INJECT_HOSTAGE after the controller restarts
+  HOSTAGE #1: held_ms 153 freed_by 'server killed' tries 3 trace 39ms:R0 142ms:?0
+  HOSTAGE #2: held_ms 157 freed_by 'server killed' tries 1 trace 39ms:R0 141ms:R0 144ms:R0
+  HOSTAGE #1: held_ms 154 freed_by 'server killed' tries 1 trace 41ms:R1 140ms:R0 143ms:?0
+  HOSTAGE #2: held_ms 155 freed_by 'server killed' tries 2 trace 41ms:R1 141ms:R0 144ms:?0
+  HOSTAGE #1: held_ms 154 freed_by 'server killed' tries 5 trace 41ms:R1 143ms:?0
+  HOSTAGE #2: held_ms 154 freed_by 'server killed' tries 3 trace 42ms:R1 143ms:?0

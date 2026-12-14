@@ -1,0 +1,5 @@
+INJECT_CPU_HOG (SCHED_FIFO 25, one per CPU, 2 s) vs INJECT_CPU_HOG sporadic (SCHED_SPORADIC 25: 2 ms budget per 10 ms, then prio 5)
+INJECT_CPU_HOG             policy SCHED_FIFO      frames  11 misses 100 worst wake-up late  1990.6 ms  worst rtt    0.3 ms  states {'DEGRADED': 1, 'OK': 10}
+INJECT_CPU_HOG sporadic    policy SCHED_SPORADIC  frames 110 misses   1 worst wake-up late     9.8 ms  worst rtt    0.3 ms  states {'DEGRADED': 1, 'OK': 109}
+INJECT_CPU_HOG             policy SCHED_FIFO      frames  11 misses 101 worst wake-up late  2003.6 ms  worst rtt    1.0 ms  states {'DEGRADED': 1, 'OK': 10}
+INJECT_CPU_HOG sporadic    policy SCHED_SPORADIC  frames 110 misses   0 worst wake-up late     6.0 ms  worst rtt    2.8 ms  states {'OK': 110}
