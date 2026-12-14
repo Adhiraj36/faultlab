@@ -1,0 +1,16 @@
+{'ack': 'INJECT_IPC_FLOOD', 'ok': True, 'pid': 1859601, 'target': 'controller', 'prio': 8}
+scenario: flood · GET_GRAPH snapshot t_ms 1797270486173 · 24 processes, 125 threads
+      pid tid name               GET_GRAPH          pidin              match
+    36870   1 ksh                REPLY 28676        REPLY 28676        yes   (devc-serpl011)
+  1859606   3 fault_agent        SEND 1859601       SEND 1859601       yes   (controller)
+  1859606   6 fault_agent        SEND 1859601       REPLY 1859601      yes   (controller)
+  1859606   7 fault_agent        REPLY 1859601      SEND 1859601       yes   (controller)
+  1859606   8 fault_agent        SEND 1859601       SEND 1859601       yes   (controller)
+  1859606  10 fault_agent        SEND 1859601       SEND 1859601       yes   (controller)
+  only in GET_GRAPH: pid 1859606 tid 2 ('fault_agent', 'REPLY', 1) (state changed between the two reads)
+  only in GET_GRAPH: pid 1859606 tid 4 ('fault_agent', 'SEND', 1859601) (state changed between the two reads)
+  only in pidin: pid 1859606 tid 5 ('fault_agent', 'SEND', 1859601) (state changed between the two reads)
+  only in GET_GRAPH: pid 1859606 tid 9 ('fault_agent', 'SEND', 1859601) (state changed between the two reads)
+  only in pidin: pid 2322459 tid 1 ('pidin', 'REPLY', 1) (pidin's own ssh/pidin/grep processes)
+
+6/6 blocked threads agree on the server pid

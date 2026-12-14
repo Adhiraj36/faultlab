@@ -1,0 +1,8 @@
+scenario: quiet · GET_GRAPH snapshot t_ms 1797270473455 · 25 processes, 118 threads
+      pid tid name               GET_GRAPH          pidin              match
+    36870   1 ksh                REPLY 28676        REPLY 28676        yes   (devc-serpl011)
+  only in GET_GRAPH: pid 1859603 tid 1 ('sensor', 'REPLY', 45063) (state changed between the two reads)
+  only in GET_GRAPH: pid 1859606 tid 2 ('fault_agent', 'REPLY', 1) (state changed between the two reads)
+  only in pidin: pid 2232347 tid 1 ('pidin', 'REPLY', 1) (pidin's own ssh/pidin/grep processes)
+
+1/1 blocked threads agree on the server pid

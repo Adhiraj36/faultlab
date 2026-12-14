@@ -1,0 +1,11 @@
+{'ack': 'INJECT_FREEZE', 'ok': True, 'pid': 1859586, 'target': 'actuator', 'prio': 0}
+scenario: freeze-actuator · GET_GRAPH snapshot t_ms 1797270480801 · 25 processes, 119 threads
+      pid tid name               GET_GRAPH          pidin              match
+    36870   1 ksh                REPLY 28676        REPLY 28676        yes   (devc-serpl011)
+  1859601   1 controller         REPLY 1859586      REPLY 1859586      yes   (actuator)
+  1859603   1 sensor             SEND 1859601       SEND 1859601       yes   (controller)
+  only in GET_GRAPH: pid 1859606 tid 2 ('fault_agent', 'REPLY', 1) (state changed between the two reads)
+  only in GET_GRAPH: pid 2256921 tid 1 ('sshd-session', 'REPLY', 143372) (state changed between the two reads)
+  only in pidin: pid 2277403 tid 1 ('pidin', 'REPLY', 1) (pidin's own ssh/pidin/grep processes)
+
+3/3 blocked threads agree on the server pid

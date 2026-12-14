@@ -1,10 +1,15 @@
 /* fault_agent.c - FaultLab's control port: TCP 0.0.0.0:9090, one command per line, JSON replies
  * {"ack":"<CMD>","ok":true|false,...}. PING, STREAM_ON/OFF (push new log lines live),
- * GET_TELEMETRY, GET_PROCS, RESET (end a fault now), and the faults:
- *   INJECT_KILL / INJECT_FREEZE  SIGKILL the controller / SIGSTOP it for 2.5 s
+ * GET_TELEMETRY, GET_PROCS (our processes), GET_GRAPH / GET_GRAPH_HISTORY [s] (every process: the
+ * Blocking Graph, blockgraph.c), RESET (end a fault now), and the faults:
+ *   INJECT_KILL [target]         SIGKILL a process (default: the controller)
+ *   INJECT_FREEZE [target] [ms]  SIGSTOP it for ms (default 2500), then SIGCONT
  *   INJECT_CPU_HOG               one SCHED_FIFO prio-25 busy thread per CPU, 2 s
  *   INJECT_IPC_FLOOD [p]         8 SCHED_RR prio-p (default 8) threads MsgSend to the controller
- *     for 2 s. QNX queues messages by priority, so the prio-15 sensor still goes first. */
+ *     for 2 s. QNX queues messages by priority, so the prio-15 sensor still goes first.
+ * A target is a name or a pid. System processes (procnto, ham, sshd, devb-*, io-sock, ...) and the
+ * agent itself are refused unless the command ends with "force".
+ * Environment: FAULTLAB_SAMPLER_PRIO (default 45), FAULTLAB_SAMPLER_MS (default 200, 0: no graph). */
 #include <devctl.h>
 #include <dirent.h>
 #include <netinet/in.h>
@@ -16,6 +21,7 @@
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/syspage.h>
+#include "blockgraph.h"
 #include "faultlab.h"
 
 #define MAX_CLIENTS 4
@@ -27,8 +33,9 @@ struct tail   { const char *path; int fd; size_t len; char buf[4096]; };
 static struct client clients[MAX_CLIENTS];
 static struct tail tails[2] = { { TELEMETRY_LOG, -1, 0, "" }, { EVENTS_LOG, -1, 0, "" } };
 static volatile int fault_on, kind, prio;         /* the running hog / flood / freeze */
-static volatile unsigned workers, msgs;
+static volatile unsigned workers, msgs, fault_ms;
 static pid_t target;
+static const char *protect[] = { "procnto", "ham", "sshd", "devb-", "io-sock", "server-monitor", "slogger2" };
 
 /* Send the whole new lines of a log file to every streaming client. */
 static void tail_poll(struct tail *t)
@@ -100,49 +107,71 @@ static void *worker(void *unused)
     if (kind != FREEZE) pthread_setschedparam(pthread_self(), kind == HOG ? SCHED_FIFO : SCHED_RR, &sp);
     int coid = kind == FLOOD ? connect_channel(CONTROLLER_CH) : -1;
     struct frame f = { 0, 0, 0 };
-    for (uint64_t end = now_ns() + (kind == FREEZE ? 2500000000ull : 2000000000ull); fault_on && now_ns() < end;) {
+    for (uint64_t end = now_ns() + fault_ms * 1000000ull; fault_on && now_ns() < end;) {
         if (kind == FREEZE) usleep(1000);         /* (a hog just spins) */
         else if (kind == FLOOD && MsgSend(coid, &f, sizeof f, NULL, 0) != -1) __sync_fetch_and_add(&msgs, 1);
     }
     if (coid != -1) ConnectDetach(coid);
     if (__sync_sub_and_fetch(&workers, 1) > 0) return unused;
     if (kind == FREEZE) kill(target, SIGCONT);
-    log_json(EVENTS_LOG, "\"event\":\"fault_cleared\",\"fault\":\"%s\",\"pid\":%d,\"prio\":%d,\"msgs\":%u",
-             fault_name[kind], target, prio, msgs);
+    log_json(EVENTS_LOG, "\"event\":\"fault_cleared\",\"fault\":\"%s\",\"pid\":%d,\"prio\":%d,\"msgs\":%u,\"ms\":%u",
+             fault_name[kind], target, prio, msgs, fault_ms);
     fault_on = 0;
     return unused;
 }
 
-static void handle(struct client *c, char *cmd)
+/* A fault's target: a pid, an executable name, or (none given) the controller. 0 + *err if refused. */
+static pid_t resolve(const char *arg, int force, char *name, const char **err)
 {
-    int pid = 0, chid, fd = c->fd, k = -1;
-    cmd[strcspn(cmd, "\r")] = '\0';
-    char *arg = strchr(cmd, ' ');
-    if (arg) *arg++ = '\0';                       /* "INJECT_IPC_FLOOD 20": command + argument */
-    int have_ctrl = read_channel(CONTROLLER_CH, &pid, &chid) == 0, p = arg ? atoi(arg) : 8;
+    pid_t pid = 0;
+    int chid;
+    if (!arg) read_channel(CONTROLLER_CH, &pid, &chid);
+    else pid = arg[0] >= '0' && arg[0] <= '9' ? atoi(arg) : bg_pid_of(arg);
+    if (pid <= 0 || bg_name_of(pid, name, 32) != 0) return *err = arg ? "no such process" : "controller not running", 0;
+    for (unsigned i = 0; !force && i < sizeof protect / sizeof *protect; i++)
+        if (pid == 1 || pid == getpid() || !strncmp(name, protect[i], strlen(protect[i])))
+            return *err = "protected system process (append force to override)", 0;
+    return pid;
+}
+
+static void handle(struct client *c, char *line)
+{
+    char *tok[4] = { NULL }, *save, name[32] = "";
+    int n = 0, force = 0, fd = c->fd, k = -1, pid = 0, chid;
+    line[strcspn(line, "\r")] = '\0';
+    for (char *t = strtok_r(line, " ", &save); t; t = strtok_r(NULL, " ", &save))
+        if (!strcmp(t, "force")) force = 1;
+        else if (n < 4) tok[n++] = t;
+    const char *cmd = tok[0] ? tok[0] : "", *arg = tok[1], *err = NULL;
     for (int i = 0; i < 3; i++) if (!strncmp(cmd, "INJECT_", 7) && !strcmp(cmd + 7, fault_name[i])) k = i;
-    const char *err = NULL;
+    int p = k == FLOOD && arg ? atoi(arg) : 8, ms = k == FREEZE && tok[2] ? atoi(tok[2]) : k == FREEZE ? 2500 : 2000;
 
     if (!strcmp(cmd, "PING")) { say(fd, "PONG\n"); return; }
     if (!strcmp(cmd, "GET_PROCS")) { send_procs(fd); return; }
+    if (!strcmp(cmd, "GET_GRAPH")) { bg_send_graph(fd); return; }
+    if (!strcmp(cmd, "GET_GRAPH_HISTORY")) { bg_send_history(fd, arg ? atoi(arg) : 0); return; }
     if (!strcmp(cmd, "STREAM_ON") || !strcmp(cmd, "STREAM_OFF")) c->streaming = !strcmp(cmd, "STREAM_ON");
     else if (!strcmp(cmd, "GET_TELEMETRY")) { send_tail(fd, TELEMETRY_LOG); send_tail(fd, EVENTS_LOG); }
     else if (!strcmp(cmd, "RESET")) fault_on = 0;
     else if (k == -1 && strcmp(cmd, "INJECT_KILL")) err = "unknown command";
-    else if (k != HOG && !have_ctrl) err = "controller not running";
     else if (k != -1 && fault_on) err = "another fault is still running";
     else if (k == FLOOD && (p < 1 || p > 63)) err = "priority must be 1-63";
+    else if (k == FREEZE && (ms < 1 || ms > 60000)) err = "freeze time must be 1-60000 ms";
+    else if (k == FLOOD && read_channel(CONTROLLER_CH, &pid, &chid) != 0) err = "controller not running";
+    else if (k == HOG) pid = getpid(), snprintf(name, sizeof name, "fault_agent");   /* hog threads live here */
+    else if (k != FLOOD) pid = resolve(arg, force, name, &err);
+    if (k == FLOOD && !err) snprintf(name, sizeof name, "controller");
 
     if (err) { say(fd, "{\"ack\":\"%s\",\"ok\":false,\"error\":\"%s\"}\n", cmd, err); return; }
     if (strncmp(cmd, "INJECT_", 7) != 0) { say(fd, "{\"ack\":\"%s\",\"ok\":true}\n", cmd); return; }
-    if (k == HOG) pid = getpid();                 /* the hog threads live in this process */
-    int pr = k == HOG ? 25 : k == FLOOD ? p : 0, n = k == HOG ? _syspage_ptr->num_cpu : k == FLOOD ? 8 : 1;
-    log_json(EVENTS_LOG, "\"event\":\"fault_injected\",\"fault\":\"%s\",\"pid\":%d,\"prio\":%d", cmd + 7, pid, pr);
-    say(fd, "{\"ack\":\"%s\",\"ok\":true,\"pid\":%d,\"prio\":%d}\n", cmd, pid, pr);   /* before a hog starves us */
-    if (k == -1) { kill(pid, SIGKILL); return; }
+    int pr = k == HOG ? 25 : k == FLOOD ? p : 0, nthr = k == HOG ? _syspage_ptr->num_cpu : k == FLOOD ? 8 : 1;
+    log_json(EVENTS_LOG, "\"event\":\"fault_injected\",\"fault\":\"%s\",\"pid\":%d,\"target\":\"%s\",\"prio\":%d",
+             cmd + 7, pid, name, pr);
+    say(fd, "{\"ack\":\"%s\",\"ok\":true,\"pid\":%d,\"target\":\"%s\",\"prio\":%d}\n", cmd, pid, name, pr);
+    if (k == -1) { kill(pid, SIGKILL); return; }             /* (reply sent first: a hog starves us) */
     if (k == FREEZE) kill(pid, SIGSTOP);
-    kind = k, prio = pr, target = pid, msgs = 0, workers = (unsigned)n, fault_on = 1;
-    for (int i = 0; i < n; i++) {                 /* hog: one per CPU, or the pipeline dodges it */
+    kind = k, prio = pr, target = pid, msgs = 0, fault_ms = (unsigned)ms, workers = (unsigned)nthr, fault_on = 1;
+    for (int i = 0; i < nthr; i++) {                         /* hog: one per CPU, or the pipeline dodges it */
         pthread_t t;
         if (pthread_create(&t, NULL, worker, NULL) == 0) pthread_detach(t);
     }
@@ -165,6 +194,8 @@ static void on_readable(struct client *c)
 int main(void)
 {
     signal(SIGPIPE, SIG_IGN);                     /* a vanished client must not kill us */
+    const char *bp = getenv("FAULTLAB_SAMPLER_PRIO"), *bms = getenv("FAULTLAB_SAMPLER_MS");
+    bg_start(bp ? atoi(bp) : 45, bms ? atoi(bms) : 200);  /* the Blocking Graph sampler, above the chaos */
     int one = 1, ls = socket(AF_INET, SOCK_STREAM, 0);
     struct sockaddr_in addr = { .sin_family = AF_INET, .sin_port = htons(9090),
                                 .sin_addr.s_addr = htonl(INADDR_ANY) };

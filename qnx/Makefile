@@ -17,6 +17,10 @@ all: $(addprefix $(BUILD)/,$(PROGS))
 $(BUILD)/%: %.c faultlab.h | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $< $(LIBS_$*)
 
+# The fault agent also carries the Blocking Graph sampler.
+$(BUILD)/fault_agent: fault_agent.c blockgraph.c blockgraph.h faultlab.h | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ fault_agent.c blockgraph.c $(LIBS_fault_agent)
+
 $(BUILD):
 	mkdir -p $(BUILD)
 
