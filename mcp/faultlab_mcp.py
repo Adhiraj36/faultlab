@@ -184,8 +184,8 @@ def _summarize(lines: list[str]) -> dict:
         "ok_rtt_us": {"avg": sum(ok_rtts) // len(ok_rtts), "max": max(ok_rtts)} if ok_rtts else None,
         "last_state": frames[-1].get("state") if frames else None,
         "events": events,
-        # Detector events planned for agent v2 (rules HOSTAGE, PRIORITY_INVERSION, DEADLOCK,
-        # LONG_BLOCK); untested until the agent emits them.
+        # Agent v2's detector events (blockgraph.c): rules HOSTAGE, PRIORITY_INVERSION, DEADLOCK,
+        # LONG_BLOCK, STARVATION; detector_cleared.held_ms counts from when the block began.
         "detections": [e for e in events if e.get("event") in ("detector", "detector_cleared")],
         "non_json_lines": other[:10],
     }
@@ -377,8 +377,13 @@ def get_telemetry() -> dict:
     """The recent tail (about 4 KB each) of the sensor's telemetry log and the events log
     (GET_TELEMETRY). Returns a summary: number of frames, frame states (OK, DEGRADED, STALLED,
     RECOVERING), deadline misses (late + dropped slots), round trip of OK frames, the last
-    frame's state, and every event line (fault_injected, fault_cleared, controller_restarted with
-    recovery_ms and recovery_engine QNX_HAM or WATCHDOG)."""
+    frame's state, every event line (fault_injected, fault_cleared, controller_restarted with
+    recovery_ms and recovery_engine QNX_HAM or WATCHDOG), and 'detections': agent v2's detector
+    and detector_cleared events. Rules: HOSTAGE (client REPLY-blocked on a server that isn't
+    receiving), PRIORITY_INVERSION (client REPLY-blocked on a READY server of lower priority),
+    DEADLOCK, LONG_BLOCK (blocked >= 1 s), STARVATION (a thread above prio 10 READY for 3 samples;
+    'server' names the process RUNNING above it; one episode per process pair, cleared with tid
+    0). detector_cleared.held_ms counts from when the block began, active_ms from the alert."""
     def run() -> dict:
         with Link() as link:
             link.send("GET_TELEMETRY")
@@ -417,7 +422,7 @@ def get_graph() -> dict:
     sampler thread inside the agent that reads every thread from /proc every 200 ms at prio 45.
     Returns a digest first: 'edges' (every SEND/REPLY-blocked thread, the process it waits on,
     its priority and blocked_ms), 'stopped' and 'ready' threads, and 'alerts' (detectors:
-    HOSTAGE, PRIORITY_INVERSION, DEADLOCK, LONG_BLOCK). The agent's own JSON follows unchanged
+    HOSTAGE, PRIORITY_INVERSION, DEADLOCK, LONG_BLOCK, STARVATION). The agent's own JSON follows unchanged
     under 'graph'. Use it after a FAIL, ideally while the fault is active. On a v1 agent:
     supported=false plus the state-only table from GET_PROCS (no blocked-on edges)."""
     def run() -> dict:
@@ -490,10 +495,12 @@ def inject_freeze(target: str | int | None = None, ms: int | None = None, force:
 @mcp.tool(annotations=FAULT)
 def inject_cpu_hog(sporadic: bool = False, observe_s: float = 5.0) -> dict:
     """One busy thread per CPU at prio 25 for 2 s (INJECT_CPU_HOG [sporadic]). Default
-    SCHED_FIFO: above the sensor's 15, so deadline misses are expected during the hog; the
-    check is that the pipeline returns to OK afterwards. sporadic=true (agent v2) runs it under
-    SCHED_SPORADIC: 2 ms at prio 25 per 10 ms, then prio 5, QNX's starvation guard; compare the
-    sensor's misses with the FIFO hog. A v1 agent ignores sporadic. observe_s 0-30, default 5."""
+    SCHED_FIFO: above the sensor's 15, so deadline misses are expected during the hog, and agent
+    v2 raises STARVATION for every thread above prio 10 it keeps READY (in A's run: the sensor,
+    io-sock and devb-virtio); the check is that the pipeline returns to OK afterwards.
+    sporadic=true (agent v2) runs it under SCHED_SPORADIC: 2 ms at prio 25 per 10 ms, then prio
+    5, QNX's starvation guard (ack policy "SCHED_SPORADIC"); compare the sensor's misses with the
+    FIFO hog. A v1 agent ignores sporadic. observe_s 0-30, default 5."""
     return _inject_args("INJECT_CPU_HOG", "sporadic" if sporadic else None, observe_s=observe_s)
 
 

@@ -272,15 +272,18 @@ class AgainstMockV2(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((off["ack"]["running"], off["ack"]["pid"]), (False, 0))
 
     async def test_hostage_trials_with_server_monitor(self):
-        # A's 4 recorded trials with server-monitor on, replayed in order.
-        r = [await self.call("inject_hostage", observe_s=0.6) for _ in range(4)]
+        # A's 5 recorded trials with server-monitor on (4 from A2, 1 from A5), replayed in order.
+        r = [await self.call("inject_hostage", observe_s=0.6) for _ in range(5)]
         self.assertTrue(all(x["ok"] for x in r))
         first = r[0]["observed"]
         self.assertEqual(first["detections"][0]["rule"], "HOSTAGE")
         self.assertEqual(first["detections"][0]["server_state"], "STOPPED")
         self.assertEqual(first["detections"][1]["event"], "detector_cleared")
         freed = [next(e["freed_by"] for e in x["observed"]["events"] if e["event"] == "fault_cleared") for x in r]
-        self.assertEqual(freed, ["released", "released", "server killed", "server killed"])
+        self.assertEqual(freed, ["released", "released", "server killed", "server killed", "server killed"])
+        fifth = r[4]["observed"]["events"]
+        self.assertEqual(fifth[0]["event"], "fault_injected")       # A5: the final build's event
+        self.assertEqual(r[4]["ack"]["channel"], fifth[0]["channel"])
         third = r[2]["observed"]
         restarted = [e for e in third["events"] if e["event"] == "controller_restarted"]
         self.assertEqual(restarted[0]["recovery_ms"], 16.352)
@@ -296,6 +299,20 @@ class AgainstMockV2(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((cleared["freed_by"], cleared["held_ms"]), ("SIGCONT", 2012))
         self.assertEqual(r["ack"]["server_monitor"], 0)
         self.assertIn("DEGRADED", r["observed"]["states"])
+
+    async def test_fifo_hog_starves_threads_above_prio_10(self):
+        r = await self.call("inject_cpu_hog", observe_s=0.6)
+        self.assertEqual(r["ack"]["policy"], "SCHED_FIFO")
+        fired = [d for d in r["observed"]["detections"] if d["event"] == "detector"]
+        self.assertEqual({d["rule"] for d in fired}, {"STARVATION"})
+        self.assertEqual({d["client"] for d in fired}, {"sensor", "io-sock", "devb-virtio"})
+        self.assertTrue(all(d["client_state"] == "READY" and d["server"] == "fault_agent"
+                            and d["server_state"] == "RUNNING" for d in fired))
+        cleared = [d for d in r["observed"]["detections"] if d["event"] == "detector_cleared"]
+        self.assertEqual([d["tid"] for d in cleared], [0, 0, 0])   # one episode per process pair
+        sporadic = await self.call("inject_cpu_hog", sporadic=True, observe_s=0)
+        self.assertFalse(sporadic["ok"])                           # no sporadic ack is recorded
+        self.assertIn("no recording", sporadic["error"])
 
     async def test_inversion_fixed_vs_inherit(self):
         fixed = await self.call("inject_inversion", observe_s=0.5)

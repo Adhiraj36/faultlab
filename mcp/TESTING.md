@@ -13,7 +13,7 @@ cd mcp
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 git fetch origin                                        # build_fixtures.py reads v2's evidence
 .venv/bin/python tests/fixtures/build_fixtures.py       # regenerates tests/fixtures/replies.json
-.venv/bin/python -m unittest discover -s tests -v       # 25 tests, ~50 s, all OK
+.venv/bin/python -m unittest discover -s tests -v       # 26 tests, ~50 s, all OK
 ```
 
 The tests start the mock on an ephemeral port, spawn `faultlab_mcp.py` over stdio with
@@ -43,7 +43,8 @@ by hand. Each entry carries its own `source`, as `path:lines@commit`.
 | **v2** `GET_GRAPH` | `docs/evidence/a1-get-graph-quiet.json` @`7800c45`; alternates `a1-get-graph-freeze-actuator.json` and `a1-get-graph-flood.json` @`26e2716` |
 | **v2** `GET_GRAPH_HISTORY` | `docs/evidence/a1-get-graph-history-12s.json` @`26e2716`; alternate `a1-flight-recorder-cpu-hog.json` @`26e2716` |
 | **v2** `SERVER_MONITOR on/off` | `a2-hostage-8-trials-server-monitor.txt:1` and `a2-hostage-after-restart-anomalies.txt:1` @`26e2716`, the acks as printed |
-| **v2** `INJECT_HOSTAGE` | `a2-hostage-5-trials-diagnostic.txt` @`26e2716`: per trial the events (`hostage_taken`, `detector` HOSTAGE, `fault_cleared`, `detector_cleared`, `controller_restarted`) and telemetry frames, with `ts_ms`. 4 trials with server-monitor on, replayed in order (2 released, 2 "server killed" then HAM restart), and 1 with it off (`freed_by: SIGCONT`, `held_ms` 2012). A's script printed frames without `ctrl_us`/`jitter_us`, and no `fault_injected` line |
+| **v2** `INJECT_HOSTAGE` | `a2-hostage-5-trials-diagnostic.txt` @`26e2716`: per trial the events (`hostage_taken`, `detector` HOSTAGE, `fault_cleared`, `detector_cleared`, `controller_restarted`) and telemetry frames, with `ts_ms`. 4 trials with server-monitor on, replayed in order (2 released, 2 "server killed" then HAM restart), and 1 with it off (`freed_by: SIGCONT`, `held_ms` 2012). A's script printed frames without `ctrl_us`/`jitter_us`, and no `fault_injected` line. A 5th monitor-on trial is A5's raw JSON: `a5-detectors-across-faults.txt:28-30` @`f73e74a` (`fault_injected`, `hostage_taken`, `fault_cleared` "server killed", `held_ms` 53) |
+| **v2** `INJECT_CPU_HOG` (SCHED_FIFO) | `a5-detectors-across-faults.txt:3-8` @`f73e74a`: 3 STARVATION `detector` events (sensor 15, io-sock 21, devb-virtio 21, all READY under `fault_agent` RUNNING at 25) and their 3 `detector_cleared` (tid 0, `held_ms` 1770/1770/1550). A printed them as text; rebuilt as JSON with `blockgraph.c`'s field names from the printed values only (no `ts_ms`, `blocked_ms`, `samples`). Note: `held_ms` in the A2/A3 fixtures predates A5 and counts from the kernel's last count, not from when the block began |
 | **v2** `INJECT_INVERSION [inherit]` | `a3-inversion-fixed-vs-inherit.txt:2-3,6-7` @`3160d16`: the PRIORITY_INVERSION `detector` / `detector_cleared` events of the two fixed runs. The inherit runs printed no event, so none is streamed |
 | **v2** `INJECT_FREEZE actuator`, `INJECT_IPC_FLOOD 8` | the acks printed on line 1 of `a1-graph-vs-pidin-freeze-actuator.txt` and `a1-graph-vs-pidin-flood.txt` @`7800c45` (A1 build: no `policy`/`channel` fields yet); no stream |
 | other **v2** `INJECT_*` acks | not recorded: rebuilt from the agent's format string (`fault_agent.c handle()`), with the server pid from the recorded events and the code's constants (inversion: prio 12, `SCHED_FIFO`, `_NTO_CHF_FIXED_PRIORITY` or `0`; hostage on the controller: prio 0, `_NTO_CHF_UNBLOCK`). The inherit ack's pid is inferred (the same controller pid appears in the fixed runs before and after it) |
@@ -56,22 +57,22 @@ by hand. Each entry carries its own `source`, as `path:lines@commit`.
 |---|---|
 | `ping`, `get_procs`, `reset` | tested |
 | `get_telemetry` | tested on recorded events. The frame summary is tested through the inject tools (below), not through a GET_TELEMETRY tail |
-| `inject_kill`, `inject_freeze`, `inject_ipc_flood` (8 and 20), `inject_cpu_hog` | tested: ack, streamed events, `STREAM_ON` → command → `STREAM_OFF` order, `observe_s=0`; on v2, the real acks of `INJECT_FREEZE actuator` and `INJECT_IPC_FLOOD 8` |
+| `inject_kill`, `inject_freeze`, `inject_ipc_flood` (8 and 20), `inject_cpu_hog` | tested: ack, streamed events, `STREAM_ON` → command → `STREAM_OFF` order, `observe_s=0`; on v2, the real acks of `INJECT_FREEZE actuator` and `INJECT_IPC_FLOOD 8`, and A5's STARVATION detections under the FIFO hog (`detections` in `observed`) |
 | frame summary in `observed` (frames, states, misses) | tested on the real frames recorded in the A2 hostage trials (`RECOVERING`, `DEGRADED` with `dropped`). Round-trip statistics of `OK` frames: **untested** (no recorded `OK` frame) |
 | `get_graph` | tested on v1 (`supported:false`, state-only fallback) and on 2 real v2 replies: a quiet system (23 processes, 2 edges, no alerts) and the frozen-actuator graph (HOSTAGE alert; sensor SEND → controller REPLY → STOPPED actuator) |
 | `get_graph_history` | tested on the real 12 s history (60 snapshots): edge digest, `full=true` passthrough; v1 `supported:false` |
 | `server_monitor` | tested on the real on/off acks; v1 `supported:false` |
-| `inject_hostage` | tested on A's 5 real trials: HOSTAGE detection, `freed_by` released / server killed / SIGCONT, `controller_restarted` after a rescue. The `plain` and `fixed` channel variants: **command line only** (A recorded them with fields stripped, so the mock answers "no recording") |
+| `inject_hostage` | tested on A's 6 real trials (A2 and A5): HOSTAGE detection, `freed_by` released / server killed / SIGCONT, `controller_restarted` after a rescue. The `plain` and `fixed` channel variants: **command line only** (A recorded them with fields stripped, so the mock answers "no recording") |
 | `inject_inversion` | tested on A's real runs: fixed → PRIORITY_INVERSION (sensor 15 REPLY on controller READY at 10); inherit → no detection |
-| `inject_cpu_hog(sporadic=true)` | **command line only**: no sporadic-hog reply is recorded yet (A5) |
+| `inject_cpu_hog(sporadic=true)` | **command line only**: A5 recorded the ack's `policy` (`SCHED_SPORADIC`, `a5-cpu-hog-fifo-vs-sporadic.txt:3,5`) but not the ack itself, so the mock answers "no recording" |
 | `run_smoke` | tested: the real `smoke_test.py` against the v1 mock (13 checks parsed, FAIL 5/13 as expected); `--junit` reported as not written by the v1 script. **Untested** against the v2 `smoke_test.py` |
 | `get_report` | tested on the real `docs/sample-audit-report.json` and `.md`, on the last `run_smoke`, and on a refused path |
 | connection refused | tested: `ok:false` with a message, no exception |
 | argument validation | tested: bad combinations never reach the agent |
 
 **Still untested:** everything against a live agent; `GET_TELEMETRY`'s telemetry tail; `OK`
-frame round-trip statistics; the sporadic hog; hostage `plain`/`fixed`; `DEADLOCK` and
-`LONG_BLOCK` detections; `run_smoke` with v2's `smoke_test.py`. The skill
+frame round-trip statistics; the sporadic hog's ack; hostage `plain`/`fixed`; `DEADLOCK` and
+`LONG_BLOCK` detections (STARVATION is tested on A5's FIFO-hog run); `run_smoke` with v2's `smoke_test.py`. The skill
 (`skills/qnx-resilience-check/SKILL.md`) has not been run end to end by an agent.
 
 ## Live test (Session A, last hour)

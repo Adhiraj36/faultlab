@@ -69,7 +69,8 @@ class MockAgent:
         if word == "SERVER_MONITOR":
             self.monitor = cmd.split(" ")[1:2] != ["off"]
             return self.fx.get(f"v2:SERVER_MONITOR {'on' if self.monitor else 'off'}")
-        if word == "INJECT_HOSTAGE" and {"plain", "fixed"} & set(cmd.split()):
+        if (word == "INJECT_HOSTAGE" and {"plain", "fixed"} & set(cmd.split())) or \
+                (word == "INJECT_CPU_HOG" and "sporadic" in cmd.split()):
             return {"reply": [json.dumps({"ack": word, "ok": False, "error": f"mock: no recording for {cmd}"},
                                          separators=(",", ":"))]}
         name = f"{word} monitor_{'on' if self.monitor else 'off'}" if word == "INJECT_HOSTAGE" else cmd

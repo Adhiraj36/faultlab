@@ -7,7 +7,7 @@ FAIL, propose a fix and verify it.
 
 > **Status: tested on mock — live test pending Session A.** All 15 tools have been exercised
 > over stdio against `tests/mock_agent.py`, which replays replies recorded from real FaultLab
-> runs (v1, and agent v2's A1-A3 evidence); 25 tests. See [TESTING.md](TESTING.md) for what
+> runs (v1, and agent v2's A1-A5 evidence); 26 tests. See [TESTING.md](TESTING.md) for what
 > that covers, what is still untested, and the live-test commands.
 
 ```text

@@ -29,6 +29,12 @@ Every value is copied mechanically from one of these files; nothing is typed in:
        - a3-inversion-fixed-vs-inherit.txt: PRIORITY_INVERSION detector / detector_cleared
          events of two INJECT_INVERSION runs (printed without ts_ms); the inherit runs printed
          no event.
+       - a5-detectors-across-faults.txt (A5): lines 3-8, the STARVATION detector / detector_cleared
+         events of a SCHED_FIFO CPU hog, printed as text ("client[pid].tid prio P STATE <-
+         server[pid] STATE prio P"). Rebuilt as JSON with blockgraph.c's field names from the
+         printed values only; blocked_ms and samples are left out (the "after N ms" column is
+         not unambiguously either). Lines 28-30: one INJECT_HOSTAGE trial as raw JSON lines,
+         with the final build's fault_injected event.
      v2 acks for INJECT_HOSTAGE / INJECT_INVERSION are not recorded. They are rebuilt from the
      agent's format string (fault_agent.c handle(), same in 26e2716 and 3160d16) with values
      from the recorded events (server pid) and the code's constants (prio 12 and SCHED_FIFO for
@@ -46,6 +52,7 @@ Run from mcp/:  python tests/fixtures/build_fixtures.py   (after `git fetch orig
 """
 import ast
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -148,6 +155,36 @@ def v2_entries():
                            "source": f"stream: {src(diag, f'{t['first']}-{t['last']}')}; ack rebuilt "
                                      "(fault_agent.c format string, pid from hostage_taken)"})
         out[f"v2:INJECT_HOSTAGE monitor_{mon}"] = {"trials": trials}
+    det = EV + "a5-detectors-across-faults.txt"
+    rows = git_show(added_in(det), det).splitlines()
+    raw = [json.loads(r) for r in rows[27:30]]                      # lines 28-30, raw JSON
+    fi = raw[0]
+    ack = {"ack": "INJECT_HOSTAGE", "ok": True, **{k: fi[k] for k in
+           ("pid", "target", "prio", "policy", "channel", "server_monitor")}}
+    out["v2:INJECT_HOSTAGE monitor_on"]["trials"].append({
+        "reply": [line(ack)], "stream": [line(e) for e in raw],
+        "source": f"stream: {src(det, '28-30')}; ack from the fault_injected event of the same call"})
+    starve, cleared = [], []
+    for r in rows[2:8]:                                             # lines 3-8
+        m = re.match(r"\s+detector STARVATION\s+(\S+)\[(\d+)\]\.(\d+) prio (\d+) (\w+) <- "
+                     r"(\S+)\[(\d+)\] (\w+) prio (\d+)", r)
+        if m:
+            c, cp, tid, cpr, cst, sv, sp, sst, spr = m.groups()
+            starve.append({"event": "detector", "rule": "STARVATION", "client": c, "client_pid": int(cp),
+                           "tid": int(tid), "client_prio": int(cpr), "client_state": cst, "server": sv,
+                           "server_pid": int(sp), "server_state": sst, "server_prio": int(spr)})
+        m = re.match(r"\s+cleared\s+STARVATION\s+(\d+) <- (\d+)\s+held (\d+) ms, active (\d+) ms", r)
+        if m:
+            cp, sp, held, active = map(int, m.groups())
+            cleared.append({"event": "detector_cleared", "rule": "STARVATION", "client_pid": cp, "tid": 0,
+                            "server_pid": sp, "held_ms": held, "active_ms": active})
+    assert len(starve) == 3 and len(cleared) == 3, (starve, cleared)
+    hog_ack = {"ack": "INJECT_CPU_HOG", "ok": True, "pid": starve[0]["server_pid"], "target": "fault_agent",
+               "prio": 25, "policy": "SCHED_FIFO", "channel": "", "server_monitor": 0}
+    out["v2:INJECT_CPU_HOG"] = {
+        "reply": [line(hog_ack)], "stream": [line(e) for e in starve + cleared],
+        "source": f"stream: {src(det, '3-8')}, rebuilt from text (no ts_ms, blocked_ms, samples); ack "
+                  "rebuilt (format string, code constants, pid = the STARVATION events' server_pid)"}
     inv = EV + "a3-inversion-fixed-vs-inherit.txt"
     fixed = [dicts(inv, 2, 3), dicts(inv, 6, 7)]
     inv_trials = []

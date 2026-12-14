@@ -180,6 +180,17 @@
           "{\"ts_ms\":1797271091665,\"event\":\"controller_restarted\",\"recovery_engine\":\"QNX_HAM\",\"old_pid\":3747857,\"new_pid\":3751953,\"recovered\":1,\"recovery_ms\":16.182}"
         ],
         "source": "stream: docs/evidence/a2-hostage-5-trials-diagnostic.txt:26-33@26e2716; ack rebuilt (fault_agent.c format string, pid from hostage_taken)"
+      },
+      {
+        "reply": [
+          "{\"ack\":\"INJECT_HOSTAGE\",\"ok\":true,\"pid\":9351185,\"target\":\"controller\",\"prio\":0,\"policy\":\"\",\"channel\":\"_NTO_CHF_UNBLOCK\",\"server_monitor\":1}"
+        ],
+        "stream": [
+          "{\"ts_ms\":1797272742502,\"event\":\"fault_injected\",\"fault\":\"HOSTAGE\",\"pid\":9351185,\"target\":\"controller\",\"prio\":0,\"policy\":\"\",\"channel\":\"_NTO_CHF_UNBLOCK\",\"server_monitor\":1}",
+          "{\"ts_ms\":1797272742588,\"event\":\"hostage_taken\",\"server_pid\":9351185,\"client_pid\":9261075,\"tid\":1,\"tries\":3}",
+          "{\"ts_ms\":1797272742735,\"event\":\"fault_cleared\",\"fault\":\"HOSTAGE\",\"pid\":9351185,\"prio\":0,\"msgs\":0,\"ms\":2000,\"client_pid\":9261075,\"tid\":1,\"tries\":3,\"held\":1,\"held_ms\":53,\"freed_by\":\"server killed\",\"trace\":\"41ms:?0\"}"
+        ],
+        "source": "stream: docs/evidence/a5-detectors-across-faults.txt:28-30@f73e74a; ack from the fault_injected event of the same call"
       }
     ]
   },
@@ -201,6 +212,20 @@
         "source": "stream: docs/evidence/a2-hostage-5-trials-diagnostic.txt:34-42@26e2716; ack rebuilt (fault_agent.c format string, pid from hostage_taken)"
       }
     ]
+  },
+  "v2:INJECT_CPU_HOG": {
+    "reply": [
+      "{\"ack\":\"INJECT_CPU_HOG\",\"ok\":true,\"pid\":9261078,\"target\":\"fault_agent\",\"prio\":25,\"policy\":\"SCHED_FIFO\",\"channel\":\"\",\"server_monitor\":0}"
+    ],
+    "stream": [
+      "{\"event\":\"detector\",\"rule\":\"STARVATION\",\"client\":\"io-sock\",\"client_pid\":143372,\"tid\":15,\"client_prio\":21,\"client_state\":\"READY\",\"server\":\"fault_agent\",\"server_pid\":9261078,\"server_state\":\"RUNNING\",\"server_prio\":25}",
+      "{\"event\":\"detector\",\"rule\":\"STARVATION\",\"client\":\"sensor\",\"client_pid\":9261075,\"tid\":1,\"client_prio\":15,\"client_state\":\"READY\",\"server\":\"fault_agent\",\"server_pid\":9261078,\"server_state\":\"RUNNING\",\"server_prio\":25}",
+      "{\"event\":\"detector\",\"rule\":\"STARVATION\",\"client\":\"devb-virtio\",\"client_pid\":45063,\"tid\":2,\"client_prio\":21,\"client_state\":\"READY\",\"server\":\"fault_agent\",\"server_pid\":9261078,\"server_state\":\"RUNNING\",\"server_prio\":25}",
+      "{\"event\":\"detector_cleared\",\"rule\":\"STARVATION\",\"client_pid\":143372,\"tid\":0,\"server_pid\":9261078,\"held_ms\":1770,\"active_ms\":1540}",
+      "{\"event\":\"detector_cleared\",\"rule\":\"STARVATION\",\"client_pid\":9261075,\"tid\":0,\"server_pid\":9261078,\"held_ms\":1770,\"active_ms\":1540}",
+      "{\"event\":\"detector_cleared\",\"rule\":\"STARVATION\",\"client_pid\":45063,\"tid\":0,\"server_pid\":9261078,\"held_ms\":1550,\"active_ms\":1316}"
+    ],
+    "source": "stream: docs/evidence/a5-detectors-across-faults.txt:3-8@f73e74a, rebuilt from text (no ts_ms, blocked_ms, samples); ack rebuilt (format string, code constants, pid = the STARVATION events' server_pid)"
   },
   "v2:INJECT_INVERSION": {
     "trials": [
