@@ -1,0 +1,210 @@
+"""End-to-end tests: the MCP server, spawned over stdio, against the mock fault agent.
+
+Run from mcp/:  .venv/bin/python -m unittest discover -s tests -v
+
+The mock listens on an ephemeral port; every server under test gets FAULTLAB_PORT set to it
+explicitly. Nothing here connects to 9090, the real agent's port.
+"""
+import json
+import os
+import socket
+import sys
+import unittest
+from pathlib import Path
+
+from mcp import ClientSession
+from mcp.client.stdio import StdioServerParameters, stdio_client
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from mock_agent import REAL_AGENT_PORT, MockAgent  # noqa: E402
+
+MCP_DIR = Path(__file__).resolve().parents[1]
+REPO = MCP_DIR.parent
+SERVER = MCP_DIR / "faultlab_mcp.py"
+EXPECTED_TOOLS = {
+    "ping", "get_procs", "get_telemetry", "get_graph", "inject_kill", "inject_freeze",
+    "inject_cpu_hog", "inject_ipc_flood", "inject_hostage", "inject_inversion", "reset",
+    "run_smoke", "get_report",
+}
+
+
+def server_params(port: int) -> StdioServerParameters:
+    assert port != REAL_AGENT_PORT, "tests must never target the real agent"
+    env = {k: v for k, v in os.environ.items() if not k.startswith("FAULTLAB_")}
+    env.update(FAULTLAB_HOST="127.0.0.1", FAULTLAB_PORT=str(port),
+               FAULTLAB_REPO=str(REPO), FAULTLAB_TIMEOUT="3")
+    return StdioServerParameters(command=sys.executable, args=[str(SERVER)], env=env)
+
+
+def data(result) -> dict:
+    """A tool result's structured content (dict-returning tools)."""
+    is_error = getattr(result, "is_error", None)                # mcp 2.x
+    is_error = result.isError if is_error is None else is_error  # mcp 1.x
+    assert not is_error, result.content
+    sc = getattr(result, "structured_content", None)
+    sc = result.structuredContent if sc is None and hasattr(result, "structuredContent") else sc
+    if sc is None:                                  # plain dict returns arrive as JSON text
+        return json.loads(result.content[0].text)
+    return sc.get("result", sc) if isinstance(sc, dict) and set(sc) == {"result"} else sc
+
+
+def each_test_in_a_session(cls):
+    """Run every test_* coroutine inside its own stdio session, opened and closed in the
+    test's own task (anyio cancel scopes can't span asyncSetUp and asyncTearDown)."""
+    for name, fn in list(vars(cls).items()):
+        if name.startswith("test_"):
+            def make(fn):
+                async def wrapper(self):
+                    async with stdio_client(server_params(self.mock.port)) as (read, write):
+                        async with ClientSession(read, write) as sess:
+                            await sess.initialize()
+                            self.s = sess
+                            await fn(self)
+                wrapper.__name__, wrapper.__doc__ = fn.__name__, fn.__doc__
+                return wrapper
+            setattr(cls, name, make(fn))
+    return cls
+
+
+@each_test_in_a_session
+class AgainstMock(unittest.IsolatedAsyncioTestCase):
+    """Each test opens its own stdio session inside its own task (anyio needs that)."""
+
+    def setUp(self):
+        self.mock = MockAgent().start()
+
+    def tearDown(self):
+        self.mock.stop()
+
+    async def call(self, name, **args):
+        return data(await self.s.call_tool(name, args))
+
+    async def test_lists_every_tool(self):
+        names = {t.name for t in (await self.s.list_tools()).tools}
+        self.assertEqual(names, EXPECTED_TOOLS)
+
+    async def test_ping(self):
+        r = await self.call("ping")
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["reply"], "PONG")
+        self.assertEqual(r["agent"], f"127.0.0.1:{self.mock.port}")
+
+    async def test_get_procs(self):
+        r = await self.call("get_procs")
+        self.assertTrue(r["ok"])
+        by = {p["name"]: p for p in r["procs"]}
+        self.assertEqual(by["sensor"]["threads"][0]["policy"], "FIFO")
+        self.assertEqual(by["sensor"]["threads"][0]["prio"], 15)
+        self.assertEqual(by["sensor"]["threads"][0]["state_name"], "NANOSLEEP")
+        self.assertEqual(by["fault_agent"]["threads"][0]["state_name"], "REPLY")
+        self.assertEqual(len(r["procs"]), 7)
+        # ham's own 253 threads are normal; nothing else is at 253 in this snapshot
+        self.assertEqual(r["hints"], [])
+
+    async def test_get_telemetry_events(self):
+        r = await self.call("get_telemetry")
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["frames"], 0)          # no raw telemetry line is recorded anywhere
+        self.assertEqual([e["event"] for e in r["events"]],
+                         ["fault_injected", "controller_restarted", "fault_injected",
+                          "fault_cleared", "fault_injected", "fault_cleared"])
+
+    async def test_inject_kill_observes_restart(self):
+        r = await self.call("inject_kill", observe_s=0.5)
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["ack"], {"ack": "INJECT_KILL", "ok": True, "pid": 3235857, "prio": 0})
+        restarted = [e for e in r["observed"]["events"] if e["event"] == "controller_restarted"]
+        self.assertEqual(restarted[0]["recovery_engine"], "QNX_HAM")
+        self.assertEqual(restarted[0]["recovery_ms"], 16.929)
+        self.assertEqual(self.mock.received, ["STREAM_ON", "INJECT_KILL", "STREAM_OFF"])
+
+    async def test_inject_kill_without_observing(self):
+        r = await self.call("inject_kill", observe_s=0)
+        self.assertTrue(r["ok"])
+        self.assertNotIn("observed", r)
+        self.assertEqual(self.mock.received, ["INJECT_KILL"])
+
+    async def test_inject_freeze(self):
+        r = await self.call("inject_freeze", observe_s=0.5)
+        cleared = [e for e in r["observed"]["events"] if e["event"] == "fault_cleared"]
+        self.assertEqual(cleared[0]["fault"], "FREEZE")
+
+    async def test_inject_cpu_hog(self):
+        r = await self.call("inject_cpu_hog", observe_s=0.5)
+        self.assertEqual(r["ack"]["prio"], 25)
+        self.assertEqual(r["observed"]["events"][0]["fault"], "CPU_HOG")
+
+    async def test_inject_ipc_flood_below_and_above_sensor(self):
+        low = await self.call("inject_ipc_flood", prio=8, observe_s=0.5)
+        self.assertEqual(low["observed"]["events"][-1]["msgs"], 11908)
+        high = await self.call("inject_ipc_flood", prio=20, observe_s=0.5)
+        self.assertEqual(high["observed"]["events"][-1]["msgs"], 12953)
+        self.assertIn("INJECT_IPC_FLOOD 8", self.mock.received)
+        self.assertIn("INJECT_IPC_FLOOD 20", self.mock.received)
+
+    async def test_flood_prio_checked_before_sending(self):
+        r = await self.call("inject_ipc_flood", prio=99)
+        self.assertFalse(r["ok"])
+        self.assertNotIn("INJECT_IPC_FLOOD 99", self.mock.received)
+
+    async def test_reset(self):
+        r = await self.call("reset")
+        self.assertEqual(r["ack"], {"ack": "RESET", "ok": True})
+
+    async def test_unsupported_commands_on_this_agent_build(self):
+        for tool, cmd in (("inject_hostage", "INJECT_HOSTAGE"), ("inject_inversion", "INJECT_INVERSION")):
+            r = await self.call(tool, observe_s=0.2)
+            self.assertFalse(r["supported"], tool)
+            self.assertIn("not supported", r["message"])
+            self.assertIn(cmd, self.mock.received)
+        g = await self.call("get_graph")
+        self.assertFalse(g["supported"])
+        self.assertEqual(len(g["fallback"]["procs"]), 7)
+
+    async def test_get_report_from_file_and_none_yet(self):
+        none = await self.call("get_report")
+        self.assertFalse(none["ok"])
+        r = await self.call("get_report", path="docs/sample-audit-report.json")
+        self.assertEqual((r["verdict"], r["score"], r["max_score"]), ("PASS", 100, 100))
+        self.assertEqual(r["failed_checks"], [])
+        md = await self.call("get_report", path="docs/sample-audit-report.md")
+        self.assertIn("PASS (100/100)", md["report"])
+        bad = await self.call("get_report", path="smoke_test.py")
+        self.assertFalse(bad["ok"])
+
+    async def test_run_smoke_then_report(self):
+        # The real smoke_test.py, aimed at the mock. The mock has no telemetry frames, so
+        # the frame-based checks must FAIL; the ones the recordings cover must PASS.
+        r = await self.s.call_tool("run_smoke", {"timeout_s": 90}, read_timeout_seconds=120)
+        r = data(r)
+        self.assertEqual(r["verdict"], "FAIL")
+        self.assertEqual(r["exit_code"], 1)
+        self.assertEqual(r["total"], 13)
+        passed = {c["name"] for c in r["checks"] if c["pass"]}
+        self.assertIn("PING answered with PONG", passed)
+        self.assertIn("GET_PROCS: pipeline listed, sensor is SCHED_FIFO priority 15", passed)
+        self.assertIn("kill: controller restarted by QNX_HAM, recovery_ms logged", passed)
+        self.assertIn("baseline: frames flowing, zero deadline misses", r["failed"])
+        rep = await self.call("get_report")
+        self.assertEqual(rep["verdict"], "FAIL")
+        self.assertEqual(rep["total"], 13)
+
+
+class NoAgent(unittest.IsolatedAsyncioTestCase):
+    async def test_connection_refused_is_reported(self):
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+        s.close()                                   # nothing listens there now
+        async with stdio_client(server_params(port)) as (read, write):
+            async with ClientSession(read, write) as sess:
+                await sess.initialize()
+                r = data(await sess.call_tool("ping", {}))
+                self.assertFalse(r["ok"])
+                self.assertIn("refused", r["error"])
+                r = data(await sess.call_tool("inject_kill", {"observe_s": 0}))
+                self.assertFalse(r["ok"])
+
+
+if __name__ == "__main__":
+    unittest.main()

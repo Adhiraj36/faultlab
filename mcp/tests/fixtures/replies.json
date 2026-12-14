@@ -1,0 +1,82 @@
+{
+  "_about": "Replies the mock agent replays. Built by build_fixtures.py from real artifacts; see 'source' on each entry and the docstring of build_fixtures.py.",
+  "PING": {
+    "reply": [
+      "PONG"
+    ],
+    "source": "qnx/fault_agent.c:126 (fixed text, no values)"
+  },
+  "GET_PROCS": {
+    "reply": [
+      "{\"ack\":\"GET_PROCS\",\"ok\":true,\"procs\":[{\"name\":\"actuator\",\"pid\":3235842,\"threads\":[{\"tid\":1,\"prio\":15,\"policy\":\"RR\",\"state\":5}]},{\"name\":\"controller\",\"pid\":3325969,\"threads\":[{\"tid\":1,\"prio\":15,\"policy\":\"RR\",\"state\":5}]},{\"name\":\"sensor\",\"pid\":3235859,\"threads\":[{\"tid\":1,\"prio\":15,\"policy\":\"FIFO\",\"state\":12}]},{\"name\":\"ham\",\"pid\":3182612,\"threads\":[{\"tid\":1,\"prio\":10,\"policy\":\"RR\",\"state\":5}]},{\"name\":\"watchdog\",\"pid\":3215381,\"threads\":[{\"tid\":1,\"prio\":10,\"policy\":\"RR\",\"state\":5}]},{\"name\":\"fault_agent\",\"pid\":3235862,\"threads\":[{\"tid\":1,\"prio\":10,\"policy\":\"RR\",\"state\":6}]},{\"name\":\"ham\",\"pid\":3166231,\"threads\":[{\"tid\":1,\"prio\":10,\"policy\":\"RR\",\"state\":5},{\"tid\":2,\"prio\":10,\"policy\":\"RR\",\"state\":5},{\"tid\":3,\"prio\":253,\"policy\":\"RR\",\"state\":5},{\"tid\":4,\"prio\":253,\"policy\":\"RR\",\"state\":5},{\"tid\":5,\"prio\":10,\"policy\":\"RR\",\"state\":5},{\"tid\":6,\"prio\":10,\"policy\":\"RR\",\"state\":5},{\"tid\":7,\"prio\":10,\"policy\":\"RR\",\"state\":5},{\"tid\":8,\"prio\":10,\"policy\":\"RR\",\"state\":5}]}]}"
+    ],
+    "source": "docs/sample-audit-report.json:204-330 'processes'; states mapped back to integers with dashboard/src/lib/format.js:44-49; shape qnx/fault_agent.c:71-92"
+  },
+  "GET_TELEMETRY": {
+    "reply": [
+      "{\"ts_ms\":1797071844828,\"event\":\"fault_injected\",\"fault\":\"KILL\",\"pid\":3235857,\"prio\":0}",
+      "{\"ts_ms\":1797071844850,\"event\":\"controller_restarted\",\"recovery_engine\":\"QNX_HAM\",\"old_pid\":3235857,\"new_pid\":3325969,\"recovered\":1,\"recovery_ms\":16.929}",
+      "{\"ts_ms\":1797071852842,\"event\":\"fault_injected\",\"fault\":\"FREEZE\",\"pid\":3325969,\"prio\":0}",
+      "{\"ts_ms\":1797071855347,\"event\":\"fault_cleared\",\"fault\":\"FREEZE\",\"pid\":3325969,\"prio\":0,\"msgs\":0}",
+      "{\"ts_ms\":1797071860936,\"event\":\"fault_injected\",\"fault\":\"IPC_FLOOD\",\"pid\":3325969,\"prio\":8}",
+      "{\"ts_ms\":1797071862987,\"event\":\"fault_cleared\",\"fault\":\"IPC_FLOOD\",\"pid\":3325969,\"prio\":8,\"msgs\":11908}"
+    ],
+    "source": "docs/sample-audit-report.json:332-385 'events' minus the dashboard's 'phase' key. The real reply starts with ~4 KB of telemetry frames; none is recorded anywhere, so none is sent."
+  },
+  "INJECT_KILL": {
+    "reply": [
+      "{\"ack\":\"INJECT_KILL\",\"ok\":true,\"pid\":3235857,\"prio\":0}"
+    ],
+    "stream": [
+      "{\"ts_ms\":1797071844828,\"event\":\"fault_injected\",\"fault\":\"KILL\",\"pid\":3235857,\"prio\":0}",
+      "{\"ts_ms\":1797071844850,\"event\":\"controller_restarted\",\"recovery_engine\":\"QNX_HAM\",\"old_pid\":3235857,\"new_pid\":3325969,\"recovered\":1,\"recovery_ms\":16.929}"
+    ],
+    "source": "stream: docs/sample-audit-report.json:333-350; ack rebuilt from the fault_injected event (qnx/fault_agent.c:140-141)"
+  },
+  "INJECT_FREEZE": {
+    "reply": [
+      "{\"ack\":\"INJECT_FREEZE\",\"ok\":true,\"pid\":3325969,\"prio\":0}"
+    ],
+    "stream": [
+      "{\"ts_ms\":1797071852842,\"event\":\"fault_injected\",\"fault\":\"FREEZE\",\"pid\":3325969,\"prio\":0}",
+      "{\"ts_ms\":1797071855347,\"event\":\"fault_cleared\",\"fault\":\"FREEZE\",\"pid\":3325969,\"prio\":0,\"msgs\":0}"
+    ],
+    "source": "stream: docs/sample-audit-report.json:351-367; ack rebuilt from the fault_injected event"
+  },
+  "INJECT_IPC_FLOOD 8": {
+    "reply": [
+      "{\"ack\":\"INJECT_IPC_FLOOD\",\"ok\":true,\"pid\":3325969,\"prio\":8}"
+    ],
+    "stream": [
+      "{\"ts_ms\":1797071860936,\"event\":\"fault_injected\",\"fault\":\"IPC_FLOOD\",\"pid\":3325969,\"prio\":8}",
+      "{\"ts_ms\":1797071862987,\"event\":\"fault_cleared\",\"fault\":\"IPC_FLOOD\",\"pid\":3325969,\"prio\":8,\"msgs\":11908}"
+    ],
+    "source": "stream: docs/sample-audit-report.json:368-384; ack rebuilt from the fault_injected event"
+  },
+  "INJECT_CPU_HOG": {
+    "reply": [
+      "{\"ack\":\"INJECT_CPU_HOG\",\"ok\":true,\"pid\":831510,\"prio\":25}"
+    ],
+    "stream": [
+      "{\"event\":\"fault_injected\",\"fault\":\"CPU_HOG\",\"pid\":831510,\"prio\":25}",
+      "{\"event\":\"fault_cleared\",\"fault\":\"CPU_HOG\",\"pid\":831510,\"prio\":25,\"msgs\":0}"
+    ],
+    "source": "stream: ~/faultlab/docs/evidence/a0-baseline-smoke-main.txt:25-26 (Session A, 2026-12-14; printed without ts_ms); ack rebuilt from the fault_injected event"
+  },
+  "INJECT_IPC_FLOOD 20": {
+    "reply": [
+      "{\"ack\":\"INJECT_IPC_FLOOD\",\"ok\":true,\"pid\":917521,\"prio\":20}"
+    ],
+    "stream": [
+      "{\"event\":\"fault_injected\",\"fault\":\"IPC_FLOOD\",\"pid\":917521,\"prio\":20}",
+      "{\"event\":\"fault_cleared\",\"fault\":\"IPC_FLOOD\",\"pid\":917521,\"prio\":20,\"msgs\":12953}"
+    ],
+    "source": "stream: ~/faultlab/docs/evidence/a0-baseline-smoke-main.txt:35-36 (Session A, 2026-12-14; printed without ts_ms); ack rebuilt from the fault_injected event"
+  },
+  "_errors": {
+    "unknown": "{\"ack\":\"%s\",\"ok\":false,\"error\":\"unknown command\"}",
+    "prio": "{\"ack\":\"%s\",\"ok\":false,\"error\":\"priority must be 1-63\"}",
+    "plain_ack": "{\"ack\":\"%s\",\"ok\":true}",
+    "source": "qnx/fault_agent.c:131-137 format strings (no values)"
+  }
+}
