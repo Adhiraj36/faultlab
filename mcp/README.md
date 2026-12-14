@@ -5,9 +5,10 @@ process table, inject faults, run the CI gate and read the verdict. With the ski
 can change a QNX service, deploy it, run the resilience check, read the blocking graph on a
 FAIL, propose a fix and verify it.
 
-> **Status: tested on mock — live test pending Session A.** Every tool has been exercised over
-> stdio against `tests/mock_agent.py`, which replays replies recorded from real FaultLab runs.
-> See [TESTING.md](TESTING.md) for what that covers and the live-test commands.
+> **Status: tested on mock — live test pending Session A.** All 15 tools have been exercised
+> over stdio against `tests/mock_agent.py`, which replays replies recorded from real FaultLab
+> runs (v1, and agent v2's A1-A3 evidence); 25 tests. See [TESTING.md](TESTING.md) for what
+> that covers, what is still untested, and the live-test commands.
 
 ```text
 Claude Code / Codex ──stdio (MCP)──► faultlab_mcp.py ──TCP :9090, one line per command──► fault_agent (QNX)
@@ -63,14 +64,15 @@ point Codex at `SKILL.md` in your prompt.
 | `ping` | `PING` | no |
 | `get_procs` | `GET_PROCS`, with state names and hints for known failure patterns | no |
 | `get_telemetry` | `GET_TELEMETRY`, summarized: frame states, misses, events, detections | no |
-| `get_graph(scope)` | `GET_GRAPH [pipeline\|all]` (agent v2); state-only fallback on v1 | no |
-| `get_graph_history(seconds)` | `GET_GRAPH_HISTORY [seconds]` (agent v2) | no |
+| `get_graph` | `GET_GRAPH` (v2): blocked-on edges, STOPPED/READY threads, alerts, plus the raw graph; state-only fallback on v1 | no |
+| `get_graph_history(seconds, full)` | `GET_GRAPH_HISTORY [seconds]` (v2): each blocked-on edge over time; raw with `full` | no |
 | `inject_kill(target, force)` | `INJECT_KILL [name\|pid] [force]` | yes |
 | `inject_freeze(target, ms, force)` | `INJECT_FREEZE [name\|pid] [ms] [force]` | yes |
-| `inject_cpu_hog(policy, prio)` | `INJECT_CPU_HOG [fifo\|sporadic] [prio]` | yes |
+| `inject_cpu_hog(sporadic)` | `INJECT_CPU_HOG [sporadic]` | yes |
 | `inject_ipc_flood(prio)` | `INJECT_IPC_FLOOD <prio>` | yes |
-| `inject_hostage(server, ms)` | `INJECT_HOSTAGE [server] [ms]` (agent v2) | yes |
-| `inject_inversion(mode, hog_prio)` | `INJECT_INVERSION [fixed\|inherit] [hog_prio]` (agent v2) | yes |
+| `inject_hostage(target, ms, channel, force)` | `INJECT_HOSTAGE [name\|pid] [ms] [plain\|fixed] [force]` (v2) | yes |
+| `inject_inversion(inherit)` | `INJECT_INVERSION [inherit]` (v2) | yes |
+| `server_monitor(on)` | `SERVER_MONITOR on\|off` (v2): QNX's server-monitor, the hostage rescue | yes |
 | `reset` | `RESET` | ends a fault |
 | `run_smoke(junit_path)` | runs the repo's `smoke_test.py` against the same agent | yes, ~30 s |
 | `get_report(path)` | last `run_smoke` result, or a dashboard audit export | no |
@@ -80,9 +82,9 @@ Every `inject_*` tool can stream telemetry and events for `observe_s` seconds af
 system's response, e.g. the `controller_restarted` event with `recovery_ms`.
 
 Each call opens its own TCP connection, so the server can run next to the dashboard (the agent
-takes 4 clients). The v2 arguments follow Session A's plan (`PLAN.md` on branch `v2`); a v1
-agent ignores them, and answers `unknown command` to the v2-only commands, which the tools
-report as `supported: false`.
+takes 4 clients). The syntax follows `qnx/fault_agent.c` on branch `v2` (agent v2, commit
+`3160d16`). A v1 agent ignores the extra arguments and answers `unknown command` to the
+v2-only commands, which the tools report as `supported: false`.
 
 ## Files
 

@@ -98,6 +98,18 @@
     },
     "source": "reply: docs/evidence/a1-get-graph-history-12s.json@26e2716; alt cpu-hog: docs/evidence/a1-flight-recorder-cpu-hog.json@26e2716; re-serialized compactly"
   },
+  "v2:INJECT_FREEZE actuator": {
+    "reply": [
+      "{\"ack\":\"INJECT_FREEZE\",\"ok\":true,\"pid\":1859586,\"target\":\"actuator\",\"prio\":0}"
+    ],
+    "source": "docs/evidence/a1-graph-vs-pidin-freeze-actuator.txt:1@7800c45: the ack as printed (A1 build: no policy/channel fields yet). No stream recorded"
+  },
+  "v2:INJECT_IPC_FLOOD 8": {
+    "reply": [
+      "{\"ack\":\"INJECT_IPC_FLOOD\",\"ok\":true,\"pid\":1859601,\"target\":\"controller\",\"prio\":8}"
+    ],
+    "source": "docs/evidence/a1-graph-vs-pidin-flood.txt:1@7800c45: the ack as printed (A1 build: no policy/channel fields yet). No stream recorded"
+  },
   "v2:SERVER_MONITOR on": {
     "reply": [
       "{\"ack\":\"SERVER_MONITOR\",\"ok\":true,\"running\":true,\"pid\":3899416,\"max_unblock_ms\":100}"

@@ -124,6 +124,11 @@ def v2_entries():
             "source": f"reply: {src(EV + 'a1-get-graph-history-12s.json')}; alt cpu-hog: "
                       f"{src(EV + 'a1-flight-recorder-cpu-hog.json')}; re-serialized compactly"},
     }
+    for cmd, f in (("INJECT_FREEZE actuator", "a1-graph-vs-pidin-freeze-actuator.txt"),
+                   ("INJECT_IPC_FLOOD 8", "a1-graph-vs-pidin-flood.txt")):
+        out[f"v2:{cmd}"] = {"reply": [line(dicts(EV + f, 1, 1)[0])],
+                            "source": f"{src(EV + f, '1')}: the ack as printed (A1 build: no policy/channel "
+                                      "fields yet). No stream recorded"}
     diag = EV + "a2-hostage-5-trials-diagnostic.txt"
     on_ack = dicts(EV + "a2-hostage-8-trials-server-monitor.txt", 1, 1)[0]
     off_ack = dicts(EV + "a2-hostage-after-restart-anomalies.txt", 1, 1)[0]

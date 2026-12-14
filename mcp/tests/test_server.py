@@ -258,6 +258,13 @@ class AgainstMockV2(unittest.IsolatedAsyncioTestCase):
         full = await self.call("get_graph_history", seconds=12, full=True)
         self.assertEqual(full["history"]["ack"], "GET_GRAPH_HISTORY")
 
+    async def test_v2_acks_name_the_target(self):
+        r = await self.call("inject_freeze", target="actuator", observe_s=0)
+        self.assertEqual(r["ack"], {"ack": "INJECT_FREEZE", "ok": True, "pid": 1859586,
+                                    "target": "actuator", "prio": 0})
+        f = await self.call("inject_ipc_flood", prio=8, observe_s=0)
+        self.assertEqual((f["ack"]["target"], f["ack"]["prio"]), ("controller", 8))
+
     async def test_server_monitor_on_off(self):
         on = await self.call("server_monitor", on=True)
         self.assertEqual((on["ack"]["running"], on["ack"]["max_unblock_ms"]), (True, 100))

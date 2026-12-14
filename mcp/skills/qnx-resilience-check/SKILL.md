@@ -38,11 +38,12 @@ the check passes, or when you can show the user exactly which evidence still fai
 |---|---|---|
 | `ping` | no | first call; ok=false means QNX or the backend is down |
 | `get_procs` | no | live threads: prio right now (inherited included), policy, state; `hints` flags known failure patterns |
-| `get_graph(scope)` | no | who is SEND/REPLY-blocked on whom, `pipeline` or `all`. If it returns `supported: false`, use its `fallback` (states only, no edges) |
-| `get_graph_history(seconds)` | no | the agent's flight recorder: how the blocking evolved during the last fault |
+| `get_graph` | no | the whole system's blocking graph: `edges` (who is SEND/REPLY-blocked on whom, prio, `blocked_ms`), `stopped`, `ready`, `alerts`. On a v1 agent, `supported: false` and a state-only `fallback` |
+| `get_graph_history(seconds)` | no | the flight recorder: each blocked-on edge over the last seconds, recorded above the chaos at prio 45 |
 | `get_telemetry` | no | recent frames (OK/DEGRADED/STALLED/RECOVERING, misses), events (`controller_restarted` with `recovery_ms`) and `detections` (HOSTAGE, PRIORITY_INVERSION, DEADLOCK, LONG_BLOCK) |
-| `inject_kill(target, force)` / `inject_freeze(target, ms, force)` / `inject_cpu_hog(policy, prio)` / `inject_ipc_flood(prio)` | **yes** | one fault, then `observe_s` seconds of telemetry and events. Without a target, the controller |
-| `inject_hostage(server, ms)` / `inject_inversion(mode, hog_prio)` | **yes** | agent v2 only (`supported: false` otherwise). `inversion` with `fixed` must raise PRIORITY_INVERSION; with `inherit` it must not |
+| `inject_kill(target, force)` / `inject_freeze(target, ms, force)` / `inject_cpu_hog(sporadic)` / `inject_ipc_flood(prio)` | **yes** | one fault, then `observe_s` seconds of telemetry, events and detections. Without a target, the controller |
+| `inject_hostage(target, ms, channel)` / `inject_inversion(inherit)` | **yes** | agent v2. Hostage: a server frozen while it holds a client's message. Inversion: a prio-12 hog with the controller's inheritance off (`inherit=true` is the control run) |
+| `server_monitor(on)` | yes | QNX's server-monitor: kills a server that ignores an unblock request for 100 ms, so HAM restarts it |
 | `reset` | ends a fault | after anything that looks stuck |
 | `run_smoke` | **yes**, ~30 s | the CI gate: 13 checks, every fault, verdict PASS only on exit 0 |
 | `get_report` | no | the last `run_smoke` result, or a dashboard audit export by `path` |
@@ -113,6 +114,43 @@ Build, deploy, `backend.sh start`, `get_procs`, the single fault that failed (wi
 `observe_s`), then the full `run_smoke`. Report before and after side by side: verdict, the
 check that failed, and the number that changed (misses, `recovery_ms`, the priority in
 `get_procs`). If it still fails, go back to step 5 with the new evidence.
+
+## Worked example: a frozen server holds its clients
+
+Recorded by FaultLab on QNX 8.0 in QEMU (`docs/evidence/` on branch `v2`). The actuator was
+frozen with `INJECT_FREEZE actuator`, which is `inject_freeze(target="actuator")`. `get_graph`
+during the freeze (`a1-get-graph-freeze-actuator.json`, abridged to these fields):
+
+```text
+sensor      pid 1859603  SEND   prio 15  on 1859601 (controller)  ms 40
+controller  pid 1859601  REPLY  prio 15  on 1859586 (actuator)    ms 1479
+actuator    pid 1859586  STOPPED prio 15
+alerts: [{"rule": "HOSTAGE", "client_pid": 1859601, "server_pid": 1859586, "ms": 1479, ...}]
+```
+
+Read it from the root: the actuator is STOPPED; the controller has sent to it and is
+REPLY-blocked, so it can't receive; the sensor's next message waits SEND-blocked behind it.
+One frozen process stalls the whole chain, and HAM's CONDDEATH never fires, because nothing
+died. The remedy QNX ships is `server-monitor`. With `inject_hostage` on the controller
+(`a2-hostage-5-trials-diagnostic.txt`), events with and without it:
+
+```text
+server-monitor on:  fault_cleared  held_ms 155   freed_by "server killed"
+                    controller_restarted  recovery_engine QNX_HAM  recovery_ms 16.352
+server-monitor off: fault_cleared  held_ms 2012  freed_by "SIGCONT"
+```
+
+The same reading finds an inversion. From `inject_inversion` (`a3-inversion-fixed-vs-inherit.txt`):
+
+```text
+{'event': 'detector', 'rule': 'PRIORITY_INVERSION', 'client': 'sensor', 'client_prio': 15,
+ 'client_state': 'REPLY', 'server': 'controller', 'server_state': 'READY', 'server_prio': 10, ...}
+INJECT_INVERSION           channel _NTO_CHF_FIXED_PRIORITY  frames   8 misses 101 ... worst rtt 1973.2 ms
+INJECT_INVERSION inherit   channel 0                        frames 106 misses   9 ... worst rtt 1.7 ms
+```
+
+A REPLY-blocked high-priority client on a READY lower-priority server is the signature; the
+fix is the channel without `_NTO_CHF_FIXED_PRIORITY`, and the inherit run is the proof.
 
 ## Rules
 
