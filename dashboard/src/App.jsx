@@ -3,6 +3,7 @@ import Header from './components/Header.jsx';
 import SuiteBar from './components/SuiteBar.jsx';
 import StatTiles from './components/StatTiles.jsx';
 import BlockingGraph from './components/BlockingGraph.jsx';
+import ResilienceMatrix from './components/ResilienceMatrix.jsx';
 import ReplayBar from './components/ReplayBar.jsx';
 import LatencyChart from './components/LatencyChart.jsx';
 import ProcessTable from './components/ProcessTable.jsx';
@@ -44,6 +45,7 @@ export default function App() {
           clock={fl.clock} replay={replay} />
         <StatTiles frames={fl.frames} totals={fl.totals} recoveries={fl.recoveries} link={fl.link} />
         <BlockingGraph graph={fl.graph} latestTs={fl.frames[fl.frames.length - 1]?.ts_ms} clock={fl.clock} />
+        <ResilienceMatrix events={fl.events} frames={fl.frames} />
         <div className="grid gap-4 xl:grid-cols-12">
           <div className="min-w-0 space-y-4 xl:col-span-8">
             <LatencyChart frames={fl.frames} events={fl.events} />

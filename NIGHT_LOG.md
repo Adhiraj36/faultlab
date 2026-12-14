@@ -16,6 +16,7 @@ v1: baseline, kill, freeze, flood). The Matrix is in the README with real number
 done and pushed to the codelab (Module 6, see below).
 
 **Real numbers:** README "Resilience Matrix", every cell linked to `docs/evidence/`.
+**Dashboard Resilience Matrix panel:** fills from live/replayed events (no typed-in numbers).
 **Replay page (GitHub Pages, branch gh-pages):** https://adhiraj36.github.io/faultlab/ replays
 `docs/captures/2026-12-15-live-suite-and-faults.jsonl` (live suite PASS 100/100 + every v2 fault).
 
@@ -233,3 +234,16 @@ after recording (`./run_qnx.sh --stop`).
 - Pages: static build (vite, base './') + the capture pushed to a new `gh-pages` branch, built from a scratch
   repo so the working tree wasn't touched. Pushing the branch enabled Pages; https://adhiraj36.github.io/faultlab/
   returns 200, and headless Chrome showed the banner, the raw-capture link and the suite re-scoring as it plays.
+
+### 04:30–04:50 Resilience Matrix panel (A6, minimal)
+- `dashboard/src/components/ResilienceMatrix.jsx`, under the Blocking Graph. One row per failure mode
+  (crash, hostage, inversion, starvation, flood); which run is "without" or "with" its remedy comes from the
+  agent's own `fault_injected` fields (`channel`, `policy`, `server_monitor`, `prio`). Each cell is measured
+  from the telemetry and events between injection and clear, then frozen. A run is scored only if telemetry
+  covers it from the injection on (the agent replays old events on connect; they'd read as 0 misses).
+- Checked on the real capture (headless Chrome, full 80 s replay): crash back in 9.66 ms; hostage held 157 ms,
+  HAM 11.28 ms; inversion 101 misses / worst 1967 ms vs 4 with inheritance; FIFO hog 100 misses vs sporadic 1;
+  flood 20: 100 misses vs flood 8: 0 misses, 15,911 msgs. All five PASS.
+- Honest result kept: the hostage row says "not detected". In that run the HOSTAGE detector did not fire
+  (157 ms hold, 200 ms sampling); the smoke-test hostage a minute earlier was caught 26 ms after the hold.
+  README "Honest limits" says so. Smoke 20/20 before the merge.
