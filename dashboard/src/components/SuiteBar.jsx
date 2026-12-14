@@ -1,8 +1,10 @@
 // "Run Full Resilience Suite": a 30 s hands-free audit with a live stepper,
 // a 0-100 Resilience Score, a PASS/FAIL badge, and JSON + Markdown export.
+// In a replay the suite can't be started by hand: it runs when the capture's recorded suite
+// starts, re-scores the replayed stream, and is compared with the result recorded live.
 import { useEffect, useState } from 'react';
 import { download } from '../lib/format.js';
-import { INJECT_AT_S, PASS_SCORE, PHASES, SUITE_SECONDS, toMarkdown } from '../lib/suite.js';
+import { compareResults, INJECT_AT_S, PASS_SCORE, PHASES, SUITE_SECONDS, toMarkdown } from '../lib/suite.js';
 
 function Verdict({ pass, big }) {
   return (
@@ -32,18 +34,38 @@ function Step({ phase, index, status, progress, result }) {
   );
 }
 
-export default function SuiteBar({ suite, runSuite, abortSuite, link, floodPrio }) {
-  const [now, setNow] = useState(performance.now());
+// Replay only: the re-scored result next to the one the live run recorded.
+function ReplayCheck({ recorded, result, running }) {
+  if (!recorded) {
+    return result ? <>Re-scored from the replayed stream; this capture holds no recorded live result to compare with.</> : null;
+  }
+  const live = `${recorded.score}/${recorded.max_score} ${recorded.verdict}`;
+  if (!result) return <>Recorded live result: <span className="num text-ink">{live}</span>{running ? ' · re-scoring the replay with the same code…' : ''}</>;
+  const diffs = compareResults(recorded, result);
+  const scoring = diffs.filter((d) => d.scoring);
+  return (
+    <>
+      Re-scored from the replayed stream by the same suite code · recorded live: <span className="num text-ink">{live}</span> ·{' '}
+      {!diffs.length ? <span className="font-semibold text-ink">identical, check for check</span>
+        : !scoring.length ? <span className="text-ink">same score and checks; {diffs.length} measured detail{diffs.length > 1 ? 's' : ''} differ</span>
+        : <span className="font-semibold text-ink">differs: {scoring.map((d) => d.text).join(' · ')}</span>}
+      {diffs.length > 0 && <span className="num block truncate text-ink-3" title={diffs.map((d) => d.text).join('\n')}>{diffs.map((d) => d.text).join(' · ')}</span>}
+    </>
+  );
+}
+
+export default function SuiteBar({ suite, runSuite, abortSuite, link, floodPrio, clock, replay }) {
+  const [now, setNow] = useState(clock());
   const [open, setOpen] = useState(true);
   const running = suite.status === 'running';
   useEffect(() => {
     if (!running) return undefined;
-    const id = setInterval(() => setNow(performance.now()), 100);
+    const id = setInterval(() => setNow(clock()), 100);
     return () => clearInterval(id);
-  }, [running]);
+  }, [running, clock]);
 
   const before = running ? PHASES.slice(0, suite.phase).reduce((s, p) => s + p.secs, 0) : 0;
-  const inPhase = running ? Math.min(PHASES[suite.phase].secs, (now - suite.phaseStart) / 1000) : 0;
+  const inPhase = running ? Math.min(PHASES[suite.phase].secs, Math.max(0, now - suite.phaseStart) / 1000) : 0;
   const elapsed = before + inPhase;
   const results = suite.results ?? [];
   const r = suite.result;
@@ -56,8 +78,15 @@ export default function SuiteBar({ suite, runSuite, abortSuite, link, floodPrio 
           <h2 className="label">Resilience suite · {SUITE_SECONDS} s automated audit</h2>
           <p className="mt-1 text-xs text-ink-3">
             Baseline → crash → deadlock → IPC flood, scored out of 100. PASS = score ≥ {PASS_SCORE} and every critical check.
-            {floodPrio !== 8 && <span className="font-semibold text-ink-2"> Flood priority is {floodPrio} (above the sensor): expect phase 4 to fail.</span>}
+            {!replay && floodPrio !== 8 && <span className="font-semibold text-ink-2"> Flood priority is {floodPrio} (above the sensor): expect phase 4 to fail.</span>}
           </p>
+          {replay && (
+            <p className="mt-1 text-xs text-ink-2">
+              {replay.recorded || r || running
+                ? <ReplayCheck recorded={replay.recorded} result={r} running={running} />
+                : 'Replay: the suite runs here only when the capture recorded one (a "#SUITE" marker), re-scoring the replayed stream.'}
+            </p>
+          )}
         </div>
         {r && (
           <div className="flex items-center gap-3">
@@ -77,12 +106,14 @@ export default function SuiteBar({ suite, runSuite, abortSuite, link, floodPrio 
                 className="rounded-md border border-line px-3 py-2 text-xs font-semibold text-ink-2 hover:border-ink-3 hover:text-ink">Export Markdown</button>
             </>
           )}
-          {running ? (
+          {running && replay ? (
+            <span className="num rounded-md border border-line px-4 py-2 text-sm text-ink-2">Replaying the recorded suite · {(SUITE_SECONDS - elapsed).toFixed(1)} s left</span>
+          ) : running ? (
             <button type="button" onClick={abortSuite} className="rounded-md border border-ink-3 px-4 py-2 text-sm font-semibold text-ink hover:bg-white/5">
               Abort · {(SUITE_SECONDS - elapsed).toFixed(1)} s left
             </button>
           ) : (
-            <button type="button" onClick={runSuite} disabled={!link.agent}
+            <button type="button" onClick={runSuite} disabled={!link.agent || !!replay} title={replay ? 'Disabled in a replay' : undefined}
               className="rounded-md bg-ink px-4 py-2 text-sm font-bold text-page transition enabled:hover:bg-white disabled:cursor-not-allowed disabled:opacity-40">
               ▶ Run Full Resilience Suite
             </button>

@@ -29,3 +29,55 @@ Resume from here if context resets. Plan: [PLAN.md](PLAN.md). Branch: `v2`.
   `nsec_since_block` (kernel-measured, ms resolution), `priority`, `real_priority`, `policy`, `state`,
   `tid_flags`, `timeout`. No `_NTO_TF_UNBLOCK_REQ` in the public headers; `_NTO_MI_UNBLOCK_REQ` (server-side,
   MsgInfo) and `_NTO_CHF_UNBLOCK_TIMER` (0x8000) exist.
+
+### 23:15–23:35 A1 Blocking Graph engine (commit "A1: live Blocking Graph sampler…")
+- `qnx/blockgraph.c` inside `fault_agent`: sampler `SCHED_FIFO` 45, every 200 ms, all processes (23–25
+  processes, 116–125 threads on this VM). Payload: `GET_GRAPH` ≈ 12–18 KB JSON; `GET_GRAPH_HISTORY 30` ≈ 88 KB.
+- **Sampler cost (measured, TCG):** scan 14–16.5 ms avg, 25–27 ms max per full pass → duty 6.5–7.3 % of one
+  vCPU at 200 ms; the sampler thread's own CPU time 2.4–2.9 % (the rest is procnto serving the devctl()s).
+  For scale: one `pidin` run takes 40–50 ms on the same VM. Keeping the `/proc/<pid>/ctl` fds open between
+  scans saved only ~8 %: per-thread `DCMD_PROC_TIDSTATUS` round trips dominate. No bulk call exists in 8.0's
+  `sys/procfs.h` (checked).
+- **Acceptance vs pidin** (`tools/graph_vs_pidin.py`, GET_GRAPH and `pidin -F "%a %b %N %p %J %B"` taken in
+  parallel): quiet 1/1, actuator frozen 3/3, IPC flood 6/6 blocked threads agree on the server pid.
+  Evidence: `docs/evidence/a1-graph-vs-pidin-*.txt`.
+- First detector hit: freezing the *actuator* fired `HOSTAGE` (controller REPLY-blocked on a STOPPED
+  actuator) 316 ms after the freeze; cleared with held_ms 5855. The sensor was correctly *not* flagged:
+  its own 50 ms timeout keeps freeing it.
+- **Flight recorder works:** during `INJECT_CPU_HOG` a `GET_GRAPH` took 1.71 s to be answered (TCP thread at
+  prio 10 starved), while the prio-45 sampler kept a snapshot every ~210 ms
+  (`docs/evidence/a1-flight-recorder-cpu-hog.json`): sensor READY at 15, io-sock/devb-virtio threads READY
+  at 21, all starved. Bug found and fixed: the recorder hid *all* RUNNING agent threads (incl. the hog);
+  now only the sampler's own tid is hidden.
+- Observer effect, kept visible: the sampler shows REPLY-blocked on procnto (pid 1) and a procnto thread
+  RUNNING at 45 (serving the sampler's /proc reads at its inherited priority).
+- VS Code check (subagent, sourced): Momentics 6.x had a live System Blocking Graph (System Information
+  perspective); it's not in the 7.0/8.0 view lists (8.0 has a Process Information table with "Blocked on").
+  The VS Code QNX Toolkit's System Profiler reads .kev traces; its monitoring views list no blocking graph.
+  No documented headless/CI mode. Safe README wording: "no live, headless, CI-ready blocking graph".
+
+### 23:35–00:05 A2 Hostage rescue with server-monitor (works)
+- Controller takes a `CTRL_CHFLAGS` pulse → new channel with those flags, published, old destroyed (the
+  sensor loses one frame reconnecting). `INJECT_HOSTAGE [target] [ms]` moves it to `_NTO_CHF_UNBLOCK`,
+  then a prio-44 thread polls the server from /proc and SIGSTOPs it when no thread is RECEIVE-blocked,
+  confirms a client is REPLY-blocked on it (else SIGCONT, retry; 1–11 tries), and watches the client
+  every 0.5 ms until it's free.
+- `server-monitor` shipped from the SDP; the agent runs `server-monitor -f -v 100 controller SIGKILL`
+  (`SERVER_MONITOR on|off`, on at start). Root on the VM has PROCMGR_AID_SERVER_MONITOR: it registered
+  ("Sent config event with timeout 100") and acts ("Server N timed out. Sent signal 9 to server N").
+- **Without server-monitor:** sensor (50 ms TimerTimeout) held **1957 ms / 2012 ms** (kernel / sensor rtt),
+  100 frames dropped, freed only by our SIGCONT after 2 s. Same as the codelab's 2004 ms.
+- **With server-monitor:** 20 of 24 runs rescued exactly as documented: held **153–157 ms** (= 50 ms client
+  timeout + 100 ms max_unblock_time + ~5 ms), controller SIGKILLed, **HAM restart 13–41 ms**, detector fired.
+- **Kernel finding:** `nsec_since_block` restarts when the client's timeout fires (the unblock request) and
+  again when the kernel notifies server-monitor (trace `42ms:R1 141ms:R0 144ms:?0`). So the kernel count is
+  "time since the unblock request", not since MsgSend. HOSTAGE now uses ≥ 20 ms of that count on a server
+  that can't make progress (transitively: no thread receiving/ready/running, nor its servers).
+- **Open anomaly (honest):** 4 of 24 server-monitor runs were *not* rescued by it and it logged nothing:
+  2 runs the client got a normal reply after ~158 ms with the server still stopped(?), 2 runs the client was
+  released at its own 50 ms timeout. All 4 happened within seconds of server-monitor or the controller
+  being (re)started. 14 later runs (incl. 3 off/on cycles with a 3 s settle) were 14/14 rescued.
+  Evidence: `docs/evidence/a2-hostage-*.txt` (earlier builds' field names differ: "released" there meant the
+  client was free before the killed process left /proc).
+- After the fix: 3/3 rescued with the detector firing (blocked_ms 51–76), no false HOSTAGE during CPU hog
+  or plain freeze. Smoke test 13/13.

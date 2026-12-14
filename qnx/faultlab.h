@@ -18,6 +18,9 @@
 #define EVENTS_LOG    "/tmp/faultlab_events.jsonl"
 
 struct frame { uint32_t seq; int32_t value; uint64_t t_ns; };      /* sensor -> controller -> actuator */
+/* Pulse to the controller: switch to a new channel with these ChannelCreate() flags (the value),
+ * e.g. _NTO_CHF_UNBLOCK (like every resource manager) or _NTO_CHF_FIXED_PRIORITY (no inheritance). */
+#define CTRL_CHFLAGS  (_PULSE_CODE_MINAVAIL + 2)
 struct reply { uint32_t seq; uint32_t ctrl_us; int32_t status; };  /* controller -> sensor */
 
 /* CLOCK_MONOTONIC (never jumps) for durations, CLOCK_REALTIME for log timestamps. */
@@ -32,7 +35,7 @@ static inline uint64_t clock_ns(clockid_t clk)
 /* printf in ONE write(), so lines never get chopped up (QNX's dprintf() writes piecewise). */
 static inline void say(int fd, const char *fmt, ...)
 {
-    char buf[512];
+    char buf[1024];
     va_list ap;
     va_start(ap, fmt);
     int n = vsnprintf(buf, sizeof buf, fmt, ap);

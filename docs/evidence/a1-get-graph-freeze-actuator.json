@@ -1,0 +1,1163 @@
+{
+ "ack": "GET_GRAPH",
+ "ok": true,
+ "t_ms": 1797270520944,
+ "sampler": {
+  "prio": 45,
+  "period_ms": 200,
+  "scans": 572,
+  "scan_ms_avg": 13.974,
+  "scan_ms_max": 25.654,
+  "duty_pct": 6.47,
+  "thread_cpu_pct": 2.41
+ },
+ "alerts": [
+  {
+   "rule": "HOSTAGE",
+   "client_pid": 1859601,
+   "tid": 1,
+   "server_pid": 1859586,
+   "ms": 1479,
+   "since_ms": 1797270519853
+  }
+ ],
+ "procs": [
+  {
+   "pid": 1,
+   "name": "procnto-smp-instr",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 0,
+     "rprio": 1,
+     "policy": "FIFO"
+    },
+    {
+     "tid": 2,
+     "state": "READY",
+     "prio": 0,
+     "rprio": 1,
+     "policy": "FIFO"
+    },
+    {
+     "tid": 3,
+     "state": "INTR",
+     "prio": 255,
+     "rprio": 255,
+     "policy": "?"
+    },
+    {
+     "tid": 4,
+     "state": "INTR",
+     "prio": 255,
+     "rprio": 255,
+     "policy": "?"
+    },
+    {
+     "tid": 5,
+     "state": "INTR",
+     "prio": 254,
+     "rprio": 254,
+     "policy": "?"
+    },
+    {
+     "tid": 6,
+     "state": "INTR",
+     "prio": 254,
+     "rprio": 254,
+     "policy": "?"
+    },
+    {
+     "tid": 7,
+     "state": "NANOSLEEP",
+     "prio": 1,
+     "rprio": 1,
+     "policy": "FIFO",
+     "ms": 826071
+    },
+    {
+     "tid": 8,
+     "state": "SEND_NOTIFY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 826017
+    },
+    {
+     "tid": 9,
+     "state": "RECEIVE",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 18525
+    },
+    {
+     "tid": 10,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 826017
+    },
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR"
+    },
+    {
+     "tid": 12,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 127136
+    },
+    {
+     "tid": 13,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 217
+    },
+    {
+     "tid": 14,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1
+    },
+    {
+     "tid": 15,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 127136
+    },
+    {
+     "tid": 16,
+     "state": "RECEIVE",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 18527
+    }
+   ]
+  },
+  {
+   "pid": 1859586,
+   "name": "actuator",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "ms": 1469
+    }
+   ]
+  },
+  {
+   "pid": 16387,
+   "name": "slogger2",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 34163
+    }
+   ]
+  },
+  {
+   "pid": 28676,
+   "name": "devc-serpl011",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 823468
+    },
+    {
+     "tid": 2,
+     "state": "INTR",
+     "prio": 254,
+     "rprio": 254,
+     "policy": "?",
+     "ms": 825873
+    }
+   ]
+  },
+  {
+   "pid": 40965,
+   "name": "fsevmgr",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "SIGWAITINFO",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 825838
+    },
+    {
+     "tid": 2,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 825655
+    },
+    {
+     "tid": 3,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 2,
+     "ms": 825840
+    },
+    {
+     "tid": 4,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 825747
+    }
+   ]
+  },
+  {
+   "pid": 36870,
+   "name": "ksh",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "on": 28676,
+     "chid": 1,
+     "ms": 825845
+    }
+   ]
+  },
+  {
+   "pid": 45063,
+   "name": "devb-virtio",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "SIGWAITINFO",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 825721
+    },
+    {
+     "tid": 2,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 399
+    },
+    {
+     "tid": 3,
+     "state": "INTR",
+     "prio": 254,
+     "rprio": 254,
+     "policy": "?",
+     "ms": 399
+    },
+    {
+     "tid": 4,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 4,
+     "ms": 32
+    },
+    {
+     "tid": 5,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 5,
+     "ms": 825750
+    },
+    {
+     "tid": 6,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 6,
+     "ms": 825750
+    },
+    {
+     "tid": 7,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 3,
+     "ms": 825744
+    },
+    {
+     "tid": 8,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 3,
+     "ms": 825745
+    },
+    {
+     "tid": 9,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 3,
+     "ms": 825745
+    },
+    {
+     "tid": 10,
+     "state": "RECEIVE",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "chid": 3,
+     "ms": 99
+    },
+    {
+     "tid": 11,
+     "state": "RECEIVE",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "chid": 3,
+     "ms": 748304
+    },
+    {
+     "tid": 12,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 3,
+     "ms": 16
+    },
+    {
+     "tid": 13,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 3,
+     "ms": 127140
+    },
+    {
+     "tid": 14,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 3,
+     "ms": 1591
+    }
+   ]
+  },
+  {
+   "pid": 110600,
+   "name": "random",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "SIGWAITINFO",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 825520
+    },
+    {
+     "tid": 2,
+     "state": "NANOSLEEP",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 3939
+    },
+    {
+     "tid": 3,
+     "state": "NANOSLEEP",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 8284
+    },
+    {
+     "tid": 4,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 34163
+    },
+    {
+     "tid": 5,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 2,
+     "ms": 45520
+    }
+   ]
+  },
+  {
+   "pid": 122889,
+   "name": "pipe",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "SIGWAITINFO",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 825497
+    },
+    {
+     "tid": 3,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 34182
+    },
+    {
+     "tid": 4,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 34177
+    },
+    {
+     "tid": 5,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 34180
+    },
+    {
+     "tid": 6,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 34179
+    }
+   ]
+  },
+  {
+   "pid": 135178,
+   "name": "devc-pty",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 825470
+    }
+   ]
+  },
+  {
+   "pid": 139275,
+   "name": "dumper",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "RECEIVE",
+     "prio": 253,
+     "rprio": 253,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 124068
+    },
+    {
+     "tid": 2,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 2,
+     "ms": 825452
+    }
+   ]
+  },
+  {
+   "pid": 143372,
+   "name": "io-sock",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "SIGWAITINFO",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 825129
+    },
+    {
+     "tid": 2,
+     "state": "SIGWAITINFO",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 825345
+    },
+    {
+     "tid": 3,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 797799
+    },
+    {
+     "tid": 4,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 817874
+    },
+    {
+     "tid": 5,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 825338
+    },
+    {
+     "tid": 6,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 825338
+    },
+    {
+     "tid": 7,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 825335
+    },
+    {
+     "tid": 8,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 825335
+    },
+    {
+     "tid": 9,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 825335
+    },
+    {
+     "tid": 10,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 825335
+    },
+    {
+     "tid": 11,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 4826
+    },
+    {
+     "tid": 12,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 3,
+     "ms": 825333
+    },
+    {
+     "tid": 13,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 4,
+     "ms": 823998
+    },
+    {
+     "tid": 14,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 5,
+     "ms": 818444
+    },
+    {
+     "tid": 15,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 6,
+     "ms": 3
+    },
+    {
+     "tid": 16,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 7,
+     "ms": 252
+    },
+    {
+     "tid": 17,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 825309
+    },
+    {
+     "tid": 18,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 825297
+    },
+    {
+     "tid": 19,
+     "state": "CONDVAR",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 818442
+    },
+    {
+     "tid": 20,
+     "state": "CONDVAR",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 2
+    },
+    {
+     "tid": 21,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 8,
+     "ms": 825155
+    },
+    {
+     "tid": 22,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 9,
+     "ms": 825153
+    },
+    {
+     "tid": 23,
+     "state": "CONDVAR",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 252
+    },
+    {
+     "tid": 24,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 10,
+     "ms": 34165
+    },
+    {
+     "tid": 25,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 34170
+    },
+    {
+     "tid": 26,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 34166
+    },
+    {
+     "tid": 27,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 823871
+    },
+    {
+     "tid": 28,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 2,
+     "ms": 20
+    },
+    {
+     "tid": 29,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 2,
+     "ms": 825125
+    },
+    {
+     "tid": 30,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 825103
+    },
+    {
+     "tid": 31,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 825103
+    },
+    {
+     "tid": 32,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 825103
+    },
+    {
+     "tid": 33,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 800
+    },
+    {
+     "tid": 34,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 2,
+     "ms": 34466
+    },
+    {
+     "tid": 35,
+     "state": "INTR",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 1479
+    },
+    {
+     "tid": 36,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 824866
+    },
+    {
+     "tid": 37,
+     "state": "SEM",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "ms": 824866
+    }
+   ]
+  },
+  {
+   "pid": 233485,
+   "name": "qconn",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "SIGWAITINFO",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 823583
+    },
+    {
+     "tid": 2,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 823584
+    }
+   ]
+  },
+  {
+   "pid": 229390,
+   "name": "sshd",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "SIGWAITINFO",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 34167
+    }
+   ]
+  },
+  {
+   "pid": 237583,
+   "name": "mqueue",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 823630
+    }
+   ]
+  },
+  {
+   "pid": 204816,
+   "name": "dhcpcd",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "SIGWAITINFO",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 416014
+    }
+   ]
+  },
+  {
+   "pid": 1859601,
+   "name": "controller",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "on": 1859586,
+     "chid": 1,
+     "ms": 1479
+    }
+   ]
+  },
+  {
+   "pid": 262162,
+   "name": "io-usb-otg",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "SIGWAITINFO",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 823547
+    },
+    {
+     "tid": 2,
+     "state": "CONDVAR",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 823575
+    },
+    {
+     "tid": 3,
+     "state": "CONDVAR",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 823573
+    },
+    {
+     "tid": 4,
+     "state": "CONDVAR",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 823573
+    },
+    {
+     "tid": 5,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 809
+    },
+    {
+     "tid": 6,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 2,
+     "ms": 823549
+    },
+    {
+     "tid": 7,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 760468
+    },
+    {
+     "tid": 9,
+     "state": "RECEIVE",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 802
+    }
+   ]
+  },
+  {
+   "pid": 1859603,
+   "name": "sensor",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "on": 1859601,
+     "chid": 1,
+     "ms": 40
+    }
+   ]
+  },
+  {
+   "pid": 1806356,
+   "name": "ham",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 124063
+    }
+   ]
+  },
+  {
+   "pid": 1839125,
+   "name": "watchdog",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 1
+    }
+   ]
+  },
+  {
+   "pid": 1859606,
+   "name": "fault_agent",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "on": 45063,
+     "chid": 3
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "on": 1,
+     "chid": 1
+    },
+    {
+     "tid": 3,
+     "state": "NANOSLEEP",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "ms": 1
+    }
+   ]
+  },
+  {
+   "pid": 1789975,
+   "name": "ham",
+   "threads": [
+    {
+     "tid": 1,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 124073
+    },
+    {
+     "tid": 2,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 124065
+    },
+    {
+     "tid": 3,
+     "state": "RECEIVE",
+     "prio": 253,
+     "rprio": 253,
+     "policy": "RR",
+     "chid": 2,
+     "ms": 34169
+    },
+    {
+     "tid": 4,
+     "state": "RECEIVE",
+     "prio": 253,
+     "rprio": 253,
+     "policy": "RR",
+     "chid": 3,
+     "ms": 124074
+    },
+    {
+     "tid": 5,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 124073
+    },
+    {
+     "tid": 6,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 124073
+    },
+    {
+     "tid": 7,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 123455
+    },
+    {
+     "tid": 8,
+     "state": "RECEIVE",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "chid": 1,
+     "ms": 124065
+    }
+   ]
+  }
+ ]
+}

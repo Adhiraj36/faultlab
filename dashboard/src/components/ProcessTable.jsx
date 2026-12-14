@@ -14,9 +14,10 @@ const ROLE = {
   fault_agent: 'TCP :9090 · chaos injector + /proc reader',
 };
 
-function threadLabel(proc, t) {
+function threadLabel(proc, t, samplerPrio) {
   if (proc === 'fault_agent') {
     if (t.tid === 1) return 'control loop';
+    if (t.policy === 'FIFO' && t.prio === samplerPrio) return 'graph sampler';   // walks /proc every 200 ms
     if (t.policy === 'FIFO' && t.prio === 25) return 'CPU hog';
     if (t.policy === 'RR' && t.state !== 12) return 'IPC flood';
     return 'freeze timer';
@@ -33,7 +34,7 @@ function inheritNote(name, prio) {
   return null;
 }
 
-function rows(list) {
+function rows(list, samplerPrio) {
   let hamSeen = false;
   return [...list]
     .sort((a, b) => ORDER.indexOf(a.name) - ORDER.indexOf(b.name) || b.threads.length - a.threads.length)
@@ -45,7 +46,7 @@ function rows(list) {
       }
       const groups = [];
       for (const t of p.threads) {
-        const label = threadLabel(p.name, t);
+        const label = threadLabel(p.name, t, samplerPrio);
         const g = groups.find((x) => x.label === label && x.policy === t.policy && x.prio === t.prio);
         if (g) { g.count += 1; g.states.add(t.state); } else groups.push({ label, policy: t.policy, prio: t.prio, count: 1, states: new Set([t.state]), tid: t.tid });
       }
@@ -82,11 +83,11 @@ function StateCell({ states }) {
   );
 }
 
-export default function ProcessTable({ procs }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
+export default function ProcessTable({ procs, clock = Date.now, samplerPrio }) {
+  const [now, setNow] = useState(clock());
+  useEffect(() => { const id = setInterval(() => setNow(clock()), 1000); return () => clearInterval(id); }, [clock]);
   const age = procs ? Math.max(0, (now - procs.at) / 1000) : null;
-  const list = procs ? rows(procs.list) : [];
+  const list = procs ? rows(procs.list, samplerPrio) : [];
   const threads = procs ? procs.list.reduce((s, p) => s + p.threads.length, 0) : 0;
 
   return (

@@ -1,0 +1,3963 @@
+{
+ "ack": "GET_GRAPH_HISTORY",
+ "ok": true,
+ "sampler": {
+  "prio": 45,
+  "period_ms": 200,
+  "scans": 604,
+  "scan_ms_avg": 13.903,
+  "scan_ms_max": 25.654,
+  "duty_pct": 6.44,
+  "thread_cpu_pct": 2.4
+ },
+ "names": {
+  "1": "procnto-smp-instr",
+  "1859586": "actuator",
+  "16387": "slogger2",
+  "28676": "devc-serpl011",
+  "40965": "fsevmgr",
+  "36870": "ksh",
+  "45063": "devb-virtio",
+  "110600": "random",
+  "122889": "pipe",
+  "135178": "devc-pty",
+  "139275": "dumper",
+  "143372": "io-sock",
+  "233485": "qconn",
+  "229390": "sshd",
+  "237583": "mqueue",
+  "204816": "dhcpcd",
+  "1859601": "controller",
+  "262162": "io-usb-otg",
+  "1859603": "sensor",
+  "1806356": "ham",
+  "1839125": "watchdog",
+  "1859606": "fault_agent",
+  "1789975": "ham",
+  "1859608": "sshd-session",
+  "1863705": "sshd-auth",
+  "1900569": "sshd-session",
+  "1916952": "sshd-session",
+  "1916954": "sshd-session",
+  "1941528": "sshd-session",
+  "1945625": "sshd-auth",
+  "1953817": "sshd-session",
+  "1953818": "sh",
+  "1974299": "pidin",
+  "2011160": "sshd",
+  "2015257": "sshd-auth",
+  "2023449": "sshd-session",
+  "2023450": "sh",
+  "2072600": "sshd",
+  "2076697": "sshd-auth",
+  "2084889": "sshd-session",
+  "2084890": "sshd-session",
+  "2097179": "sh",
+  "2117656": "sshd-session",
+  "2121753": "sshd-auth",
+  "2129945": "sshd-session",
+  "2129946": "sh",
+  "2134043": "sleep",
+  "2162712": "sshd-session",
+  "2166809": "sshd-auth",
+  "2207768": "sshd-session",
+  "2211865": "sshd-session",
+  "2220057": "sshd-session",
+  "2220058": "sh",
+  "2224155": "sleep",
+  "2252824": "sshd-session",
+  "2256921": "sshd-session",
+  "2265113": "sshd-session",
+  "2265114": "sh",
+  "2269211": "sleep",
+  "2297880": "sshd-session",
+  "2301977": "sshd-auth",
+  "2310169": "sshd-session",
+  "2310170": "sh",
+  "2314267": "sleep"
+ },
+ "snaps": [
+  {
+   "t_ms": 1797270515134,
+   "threads": [
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 820029
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270515342,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 820240
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1859606
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270515558,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 820459
+    },
+    {
+     "tid": 10,
+     "state": "RUNNING",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 45063
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1859606
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270515776,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 820676
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1839125
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1859606
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270515992,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 820892
+    },
+    {
+     "tid": 10,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 45063
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270516211,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 821111
+    },
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 45063
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270516429,
+   "threads": [
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 821331
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270516650,
+   "threads": [
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 821550
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270516872,
+   "threads": [
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 821770
+    },
+    {
+     "tid": 1,
+     "state": "RUNNING",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1839125
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270517084,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 821980
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270517294,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 822190
+    },
+    {
+     "tid": 1,
+     "state": "RUNNING",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1839125
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1859606
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270517503,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 822400
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270517715,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 822611
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270517928,
+   "threads": [
+    {
+     "tid": 6,
+     "state": "RUNNING",
+     "prio": 254,
+     "rprio": 254,
+     "policy": "?",
+     "pid": 1
+    },
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 822829
+    },
+    {
+     "tid": 10,
+     "state": "RUNNING",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 45063
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270518147,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 823043
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270518357,
+   "threads": [
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 823253
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270518568,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 823464
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270518778,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 823678
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 45063,
+     "chid": 3
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270518999,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 823898
+    },
+    {
+     "tid": 12,
+     "state": "RUNNING",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 45063
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270519220,
+   "threads": [
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 824117
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1839125,
+     "on": 1,
+     "chid": 1
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270519434,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 824329
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1839125
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270519643,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 163
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 824539
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 168
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 49
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270519853,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 373
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 824749
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 378
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 18
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270520063,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 588
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 824964
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 599
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270520286,
+   "threads": [
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 808
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 825185
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 818
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 39
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270520503,
+   "threads": [
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 1028
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 825405
+    },
+    {
+     "tid": 12,
+     "state": "RUNNING",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 45063
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 1040
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 22
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270520727,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "READY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 13,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 1251
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 825627
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 1259
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270520944,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 1469
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 825845
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 1479
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 40
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 45063,
+     "chid": 3
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270521165,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 1686
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 826062
+    },
+    {
+     "tid": 33,
+     "state": "REPLY",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "pid": 143372,
+     "on": 262162,
+     "chid": 1,
+     "ms": 4
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 1691
+    },
+    {
+     "tid": 9,
+     "state": "RUNNING",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "pid": 262162
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 13
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1839125
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    },
+    {
+     "tid": 3,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1859606
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270521376,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 1900
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 826276
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 1912
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 45063,
+     "chid": 3
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1839125
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270521598,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 2122
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 826498
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 2133
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 34
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270521820,
+   "threads": [
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 2343
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 826719
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 2354
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 16
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270522041,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 2565
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 826941
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 2576
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270522264,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 2785
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 827161
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 2792
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 33
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270522476,
+   "threads": [
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 3000
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 827376
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 3008
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 9
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270522695,
+   "threads": [
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 3218
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 827595
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 3231
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 45063,
+     "chid": 3,
+     "ms": 1
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1839125
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270522917,
+   "threads": [
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 3437
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 827813
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 3442
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 22
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270523127,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 3649
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 828025
+    },
+    {
+     "tid": 10,
+     "state": "RUNNING",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 45063
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 3658
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270523345,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "STOPPED",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859586,
+     "ms": 3869
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 828245
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1,
+     "ms": 3878
+    },
+    {
+     "tid": 1,
+     "state": "SEND",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 39
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270523563,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 828463
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270523785,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 828681
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270523995,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 828891
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270524205,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 829102
+    },
+    {
+     "tid": 12,
+     "state": "RUNNING",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 45063
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270524418,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 829317
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270524634,
+   "threads": [
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 829534
+    },
+    {
+     "tid": 10,
+     "state": "RUNNING",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "RR",
+     "pid": 45063
+    },
+    {
+     "tid": 1,
+     "state": "RUNNING",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1839125
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 45063,
+     "chid": 3
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270524855,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 829757
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270525077,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859586
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 829972
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    },
+    {
+     "tid": 3,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 4,
+     "state": "READY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606
+    },
+    {
+     "tid": 5,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 6,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 7,
+     "state": "REPLY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 2
+    },
+    {
+     "tid": 8,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 9,
+     "state": "REPLY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 1
+    },
+    {
+     "tid": 10,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270525286,
+   "threads": [
+    {
+     "tid": 13,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 830182
+    },
+    {
+     "tid": 33,
+     "state": "REPLY",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "pid": 143372,
+     "on": 262162,
+     "chid": 1,
+     "ms": 2
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859601
+    },
+    {
+     "tid": 9,
+     "state": "RUNNING",
+     "prio": 21,
+     "rprio": 21,
+     "policy": "RR",
+     "pid": 262162
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1839125
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    },
+    {
+     "tid": 3,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 7
+    },
+    {
+     "tid": 4,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 6
+    },
+    {
+     "tid": 5,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 7
+    },
+    {
+     "tid": 6,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 7
+    },
+    {
+     "tid": 7,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 6
+    },
+    {
+     "tid": 8,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 7
+    },
+    {
+     "tid": 9,
+     "state": "REPLY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 7
+    },
+    {
+     "tid": 10,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 7
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270525493,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 830389
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    },
+    {
+     "tid": 3,
+     "state": "READY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606
+    },
+    {
+     "tid": 4,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 1
+    },
+    {
+     "tid": 5,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 6,
+     "state": "READY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606
+    },
+    {
+     "tid": 7,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 1
+    },
+    {
+     "tid": 8,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 9,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 10,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270525702,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "RUNNING",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859586
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 830597
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    },
+    {
+     "tid": 3,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 4,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 5,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 1
+    },
+    {
+     "tid": 6,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 7,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 8,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 9,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 10,
+     "state": "READY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270525910,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "RUNNING",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859586
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 830806
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    },
+    {
+     "tid": 3,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 1
+    },
+    {
+     "tid": 4,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 5,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 6,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 1
+    },
+    {
+     "tid": 7,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 9,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 10,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270526120,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 831016
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    },
+    {
+     "tid": 3,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 1
+    },
+    {
+     "tid": 4,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 5,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 6,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 1
+    },
+    {
+     "tid": 7,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 8,
+     "state": "READY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606
+    },
+    {
+     "tid": 9,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 10,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270526328,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "RUNNING",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859586
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 831224
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    },
+    {
+     "tid": 3,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 4,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 5,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 1
+    },
+    {
+     "tid": 6,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 7,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 8,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 9,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 10,
+     "state": "READY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270526537,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 831433
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859601
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    },
+    {
+     "tid": 3,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 4,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 5,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 1
+    },
+    {
+     "tid": 6,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 7,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 8,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 1
+    },
+    {
+     "tid": 9,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 10,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270526747,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 831642
+    },
+    {
+     "tid": 1,
+     "state": "RUNNING",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859601
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    },
+    {
+     "tid": 3,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 1
+    },
+    {
+     "tid": 4,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 5,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 6,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 1
+    },
+    {
+     "tid": 7,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 8,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 9,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 10,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270526955,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 831851
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859601,
+     "on": 1859586,
+     "chid": 1
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1839125
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    },
+    {
+     "tid": 3,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 3
+    },
+    {
+     "tid": 4,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 2
+    },
+    {
+     "tid": 5,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 4
+    },
+    {
+     "tid": 6,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 3
+    },
+    {
+     "tid": 7,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1
+    },
+    {
+     "tid": 8,
+     "state": "SEND",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 4
+    },
+    {
+     "tid": 10,
+     "state": "REPLY",
+     "prio": 8,
+     "rprio": 8,
+     "policy": "RR",
+     "pid": 1859606,
+     "on": 1859601,
+     "chid": 1,
+     "ms": 4
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270527165,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 832060
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270527373,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 832269
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270527584,
+   "threads": [
+    {
+     "tid": 14,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 832483
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  },
+  {
+   "t_ms": 1797270527805,
+   "threads": [
+    {
+     "tid": 11,
+     "state": "RUNNING",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "RR",
+     "pid": 1
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 36870,
+     "on": 28676,
+     "chid": 1,
+     "ms": 832706
+    },
+    {
+     "tid": 1,
+     "state": "REPLY",
+     "prio": 15,
+     "rprio": 15,
+     "policy": "FIFO",
+     "pid": 1859603,
+     "on": 45063,
+     "chid": 3
+    },
+    {
+     "tid": 1,
+     "state": "READY",
+     "prio": 10,
+     "rprio": 10,
+     "policy": "RR",
+     "pid": 1839125
+    },
+    {
+     "tid": 2,
+     "state": "REPLY",
+     "prio": 45,
+     "rprio": 45,
+     "policy": "FIFO",
+     "pid": 1859606,
+     "on": 1,
+     "chid": 1
+    }
+   ]
+  }
+ ]
+}

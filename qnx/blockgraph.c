@@ -8,13 +8,16 @@
  *
  * Each snapshot goes into a 30 s ring, a flight recorder that keeps the evidence even while a CPU
  * hog starves the TCP thread, and through four detectors that log {"event":"detector","rule":..}:
- *   HOSTAGE             REPLY-blocked >= 200 ms on a server that is neither receiving nor runnable
- *                       (frozen, or itself stuck): the client's own timeout can't free it if the
- *                       channel has _NTO_CHF_UNBLOCK, as every resource manager's does
+ *   HOSTAGE             REPLY-blocked >= 20 ms on a server that can't make progress: none of its
+ *                       threads receives, runs or is ready, nor does any server it waits on (a
+ *                       frozen server, or one stuck behind one). The client's own timeout can't
+ *                       free it if the channel has _NTO_CHF_UNBLOCK, as every resource manager's does
  *   PRIORITY_INVERSION  REPLY-blocked on a server whose thread is READY below the client's priority,
  *                       for 3 samples in a row (inheritance is off, something in between runs)
  *   DEADLOCK            a cycle of processes in which every thread is SEND/REPLY-blocked, 2 samples
- *   LONG_BLOCK          SEND- or REPLY-blocked >= 1 s on a server that isn't receiving */
+ *   LONG_BLOCK          SEND- or REPLY-blocked >= 1 s on a server that isn't receiving
+ * While some client is REPLY-blocked on a server that isn't receiving (a possible hostage or
+ * inversion), the sampler runs every 50 ms instead of every period, so short episodes are caught. */
 #include <devctl.h>
 #include <dirent.h>
 #include <pthread.h>
@@ -29,7 +32,8 @@
 #define MAX_PROC    160
 #define HIST        150        /* snapshots kept: 30 s at 200 ms */
 #define HIST_THR    96         /* kept per history snapshot: SEND/REPLY, READY/RUNNING, STOPPED threads */
-#define HOSTAGE_MS  200
+#define HOSTAGE_MS  20         /* (the kernel restarts its count when the unblock is requested) */
+#define FAST_MS     50         /* sampling period while a suspicious edge exists */
 #define LONG_MS     1000
 #define INV_SAMPLES 3
 
@@ -53,11 +57,13 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;   /* QNX mutexes inheri
 static struct snap snaps[2], probe, *cur = &snaps[0];      /* probe: bg_held_by()'s own scan */
 static struct hist hist[HIST];
 static unsigned hist_n, period_ms, prio;
+static int suspect;                                        /* set by detect(): sample faster */
 static uint64_t scans, scan_ns, scan_max_ns, cpu_ns, t_start;
 static struct ep eps[64];
 static struct proc names[256];                             /* pid -> executable name, newest wins */
 static unsigned names_n;
 static pid_t self;
+static int sampler_tid;                                    /* the sampler: not part of what it observes */
 
 static int exe_name(pid_t pid, char *name, size_t len)     /* basename of /proc/<pid>/exefile */
 {
@@ -135,20 +141,33 @@ static void scan(struct snap *s, int cached)
     }
 }
 
-/* What the server a client waits on is doing: receiving on that channel, runnable, lowest READY prio. */
-struct view { int receiving, runnable, low_ready; uint8_t state, prio; };
+/* What the server a client waits on is doing: receiving on that channel? lowest READY priority? */
+struct view { int receiving, low_ready; uint8_t state, prio; };
 static struct view server_view(const struct snap *s, pid_t pid, int chid)
 {
-    struct view v = { 0, 0, 256, STATE_DEAD, 0 };
+    struct view v = { 0, 256, STATE_DEAD, 0 };
     for (int i = 0; i < s->nthr; i++) {
         const struct thr *t = &s->t[i];
         if (t->pid != pid) continue;
         if (v.state == STATE_DEAD || t->state == STATE_READY) v.state = t->state, v.prio = t->prio;
         v.receiving |= t->state == STATE_RECEIVE && (t->chid == chid || chid < 0);
-        v.runnable |= t->state == STATE_READY || t->state == STATE_RUNNING;
         if (t->state == STATE_READY && t->prio < v.low_ready) v.low_ready = t->prio;
     }
     return v;
+}
+
+/* A process that can't make progress: no thread receiving, ready or running, and every server it
+ * waits on can't either (depth-limited, so a cycle ends). */
+static int stuck(const struct snap *s, pid_t pid, int depth)
+{
+    for (int i = 0; i < s->nthr; i++) {
+        const struct thr *t = &s->t[i];
+        if (t->pid != pid) continue;
+        if (t->state == STATE_RECEIVE || t->state == STATE_READY || t->state == STATE_RUNNING) return 0;
+        if ((t->state == STATE_SEND || t->state == STATE_REPLY) && t->on > 0 && depth > 0 && !stuck(s, t->on, depth - 1))
+            return 0;
+    }
+    return 1;
 }
 
 static struct ep *episode(int rule, pid_t pid, int tid, pid_t server)
@@ -182,13 +201,15 @@ static void fire(struct ep *e, const struct snap *s, const struct thr *c, struct
 static void detect(const struct snap *s)
 {
     for (int i = 0; i < 64; i++) eps[i].hit = 0;
+    suspect = 0;
     for (int i = 0; i < s->nthr; i++) {
         const struct thr *c = &s->t[i];
-        if ((c->state != STATE_SEND && c->state != STATE_REPLY) || c->on <= 0 || c->pid == self) continue;
+        if ((c->state != STATE_SEND && c->state != STATE_REPLY) || c->on <= 0 || (c->pid == self && c->tid == sampler_tid)) continue;
         struct view v = server_view(s, c->on, c->chid);
+        suspect |= c->state == STATE_REPLY && !v.receiving && c->ms >= 10;
         int rule = v.receiving ? -1                        /* the normal "blocking read" pattern */
                  : c->state == STATE_REPLY && v.low_ready < c->prio ? INVERSION
-                 : c->state == STATE_REPLY && !v.runnable && c->ms >= HOSTAGE_MS ? HOSTAGE
+                 : c->state == STATE_REPLY && c->ms >= HOSTAGE_MS && stuck(s, c->on, 4) ? HOSTAGE
                  : c->ms >= LONG_MS ? LONG_BLOCK : -1;
         struct ep *e = rule < 0 ? NULL : episode(rule, c->pid, c->tid, c->on);
         if (!e) continue;
@@ -237,7 +258,7 @@ static void record(const struct snap *s)                   /* into the flight re
         const struct thr *t = &s->t[i];
         int st = t->state, keep = st == STATE_SEND || st == STATE_REPLY || st == STATE_STOPPED
                                || ((st == STATE_READY || st == STATE_RUNNING) && t->prio > 0);
-        if (keep && !(t->pid == self && st == STATE_RUNNING)) h->t[h->n++] = *t;   /* (not us, sampling) */
+        if (keep && !(t->pid == self && t->tid == sampler_tid)) h->t[h->n++] = *t;   /* (not us, sampling) */
     }
 }
 
@@ -246,9 +267,10 @@ static void *sampler(void *unused)
     struct sched_param sp = { .sched_priority = (int)prio };
     pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
     pthread_setname_np(pthread_self(), "blockgraph");
+    sampler_tid = pthread_self();                          /* on QNX, the kernel's thread id */
     t_start = now_ns();
     for (uint64_t next = t_start;;) {
-        next += period_ms * 1000000ull;
+        next += (suspect ? FAST_MS : period_ms) * 1000000ull;
         struct timespec due = { (time_t)(next / 1000000000ull), (long)(next % 1000000000ull) }, c0, c1;
         clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &due, NULL);
         struct snap *spare = cur == &snaps[0] ? &snaps[1] : &snaps[0];
@@ -412,4 +434,17 @@ int bg_held_by(pid_t server, pid_t *client, int *tid)
     for (int i = 0; i < probe.nthr; i++)
         if (probe.t[i].state == STATE_REPLY && probe.t[i].on == server && !n++) *client = probe.t[i].pid, *tid = probe.t[i].tid;
     return n;
+}
+
+int bg_thread(pid_t pid, int tid, pid_t *on, unsigned *ms)
+{
+    char path[32];
+    snprintf(path, sizeof path, "/proc/%d/ctl", pid);
+    int f = open(path, O_RDONLY);
+    procfs_status st = { .tid = tid };
+    int ok = f != -1 && devctl(f, DCMD_PROC_TIDSTATUS, &st, sizeof st, NULL) == EOK && st.tid == tid;
+    if (f != -1) close(f);
+    *on = ok && (st.state == STATE_SEND || st.state == STATE_REPLY) ? st.blocked.connect.pid : 0;
+    *ms = ok ? (unsigned)(st.nsec_since_block / 1000000) : 0;
+    return ok ? st.state : -1;
 }

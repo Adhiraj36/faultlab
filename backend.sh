@@ -14,7 +14,7 @@ qnx() {
     ssh -p "${FAULTLAB_SSH_PORT:-2222}" -i "$HOME/.ssh/faultlab_qnx" -o StrictHostKeyChecking=accept-new \
         -o ConnectTimeout=10 root@localhost "$@"
 }
-status() { qnx 'pidin -f an | grep -E "ham|watchdog|actuator|controller|sensor|fault_agent" || echo "(not running)"'; }
+status() { qnx 'pidin -f an | grep -E "ham|watchdog|actuator|controller|sensor|fault_agent|server-monitor" || echo "(not running)"'; }
 
 case "${1:-}" in
     start)
@@ -34,7 +34,7 @@ case "${1:-}" in
         # The watchdog detaches the controller from HAM and stops its children on SIGTERM.
         qnx "slay -f -Q watchdog || true; sleep 0.5
              [ -e /proc/ham ] && LD_LIBRARY_PATH=$DIR $DIR/hamctrl -stop
-             for p in controller actuator sensor fault_agent ham; do slay -f -Q -s KILL \$p 2>/dev/null; done; true"
+             for p in controller actuator sensor fault_agent server-monitor ham; do slay -f -Q -s KILL \$p 2>/dev/null; done; true"
         sleep 1
         status ;;
     status)

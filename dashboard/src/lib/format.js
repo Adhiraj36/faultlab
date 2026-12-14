@@ -11,6 +11,16 @@ export const fmtMs = (ms) => (ms == null ? '—' : `${ms.toFixed(ms < 100 ? 2 : 
 
 export const fmtInt = (n) => (n == null ? '—' : n.toLocaleString('en-US'));
 
+// How long a thread has been blocked: the kernel's nsec_since_block in whole ms, as GET_GRAPH and
+// the detectors report it (GET_GRAPH leaves "ms" out when it is 0, i.e. under 1 ms).
+export const fmtBlock = (ms) => {
+  if (!ms) return '< 1 ms';
+  if (ms < 1000) return `${ms} ms`;
+  if (ms < 60_000) return `${(ms / 1000).toFixed(ms < 10_000 ? 2 : 1)} s`;
+  if (ms < 3_600_000) return `${Math.floor(ms / 60_000)} min ${Math.floor((ms % 60_000) / 1000)} s`;
+  return `${Math.floor(ms / 3_600_000)} h ${Math.floor((ms % 3_600_000) / 60_000)} min`;
+};
+
 export const fmtClock = (tsMs) => {
   const d = new Date(tsMs);
   const p = (n, w = 2) => String(n).padStart(w, '0');
@@ -64,4 +74,5 @@ export function download(filename, text, type) {
 export const C = {
   s1: '#338ced', s2: '#e76624', crit: '#dc3c3d', good: '#0aac23', warn: '#fbb315', serious: '#f18a59',
   ink: '#e8eaed', ink2: '#9aa1ad', ink3: '#6b7280', grid: '#2a2f38', axis: '#474b53', panel: '#14171c', raised: '#1b1f26',
+  line: '#262b34', page: '#0b0d10',
 };

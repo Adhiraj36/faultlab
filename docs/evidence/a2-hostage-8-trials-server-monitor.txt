@@ -1,0 +1,9 @@
+{'ack': 'SERVER_MONITOR', 'ok': True, 'running': True, 'pid': 3899416, 'max_unblock_ms': 100}
+held_ms 157 server killed  trace 36ms:R0 138ms:R0 140ms:?0    HAM  16.058 sensor []
+held_ms 155 released       trace 41ms:R0 143ms:?0             HAM  24.505 sensor []
+held_ms 155 server killed  trace 40ms:R0 141ms:R0 143ms:?0    HAM  15.425 sensor []
+held_ms 155 released       trace 42ms:R0 145ms:?0             HAM  14.476 sensor []
+held_ms 154 released       trace 40ms:R1 141ms:R0 142ms:R0    HAM  13.351 sensor []
+held_ms 155 released       trace 41ms:R0 142ms:R0 144ms:?0    HAM   18.98 sensor []
+held_ms 155 released       trace 41ms:R0 144ms:?0             HAM  13.731 sensor []
+held_ms 156 server killed  trace 41ms:R1 141ms:R0 144ms:?0    HAM   14.47 sensor []

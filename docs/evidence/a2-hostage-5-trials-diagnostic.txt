@@ -1,0 +1,42 @@
+=== server-monitor on
+{'ack': 'SERVER_MONITOR', 'ok': True, 'running': True, 'pid': 3653656, 'max_unblock_ms': 100}
+   {'ts_ms': 1797271073212, 'seq': 738, 'rtt_us': 0, 'deadline_missed': 1, 'dropped': 0, 'state': 'RECOVERING'}
+   {'ts_ms': 1797271073302, 'event': 'hostage_taken', 'server_pid': 3653649, 'client_pid': 3653651, 'tid': 1, 'tries': 4}
+   {'ts_ms': 1797271073450, 'seq': 742, 'rtt_us': 158742, 'deadline_missed': 1, 'dropped': 7, 'state': 'DEGRADED'}
+   {'ts_ms': 1797271073452, 'seq': 750, 'rtt_us': 0, 'deadline_missed': 1, 'dropped': 0, 'state': 'RECOVERING'}
+   {'ts_ms': 1797271073443, 'event': 'detector', 'rule': 'HOSTAGE', 'client': 'sensor', 'client_pid': 3653651, 'tid': 1, 'client_prio': 15, 'client_state': 'REPLY', 'server': 'controller', 'server_pid': 3653649, 'server_state': 'STOPPED', 'server_prio': 15, 'blocked_ms': 100, 'samples': 1}
+   {'ts_ms': 1797271073451, 'event': 'fault_cleared', 'fault': 'HOSTAGE', 'pid': 3653649, 'prio': 0, 'msgs': 0, 'ms': 2000, 'client_pid': 3653651, 'tid': 1, 'tries': 4, 'held': 1, 'held_ms': 153, 'freed_by': 'released', 'freed_after_kill_ms': -1.0, 'client_state': 2, 'trace': '40ms:R0 142ms:?0'}
+   {'ts_ms': 1797271073503, 'event': 'detector_cleared', 'rule': 'HOSTAGE', 'client_pid': 3653651, 'tid': 1, 'server_pid': 3653649, 'held_ms': 100, 'active_ms': 59}
+=== server-monitor on
+{'ack': 'SERVER_MONITOR', 'ok': True, 'running': True, 'pid': 3653656, 'max_unblock_ms': 100}
+   {'ts_ms': 1797271079311, 'seq': 1043, 'rtt_us': 0, 'deadline_missed': 1, 'dropped': 0, 'state': 'RECOVERING'}
+   {'ts_ms': 1797271079363, 'event': 'hostage_taken', 'server_pid': 3653649, 'client_pid': 3653651, 'tid': 1, 'tries': 2}
+   {'ts_ms': 1797271079508, 'seq': 1045, 'rtt_us': 0, 'deadline_missed': 1, 'dropped': 7, 'state': 'RECOVERING'}
+   {'ts_ms': 1797271079507, 'event': 'fault_cleared', 'fault': 'HOSTAGE', 'pid': 3653649, 'prio': 0, 'msgs': 0, 'ms': 2000, 'client_pid': 3653651, 'tid': 1, 'tries': 2, 'held': 1, 'held_ms': 154, 'freed_by': 'released', 'freed_after_kill_ms': -1.0, 'client_state': 2, 'trace': '42ms:R1 143ms:?0'}
+   {'ts_ms': 1797271079512, 'seq': 1053, 'rtt_us': 0, 'deadline_missed': 1, 'dropped': 0, 'state': 'RECOVERING'}
+   {'ts_ms': 1797271079530, 'event': 'controller_restarted', 'recovery_engine': 'QNX_HAM', 'old_pid': 3653649, 'new_pid': 3743761, 'recovered': 1, 'recovery_ms': 21.094}
+=== server-monitor on
+{'ack': 'SERVER_MONITOR', 'ok': True, 'running': True, 'pid': 3653656, 'max_unblock_ms': 100}
+   {'ts_ms': 1797271085392, 'seq': 1347, 'rtt_us': 0, 'deadline_missed': 1, 'dropped': 0, 'state': 'RECOVERING'}
+   {'ts_ms': 1797271085442, 'event': 'hostage_taken', 'server_pid': 3743761, 'client_pid': 3653651, 'tid': 1, 'tries': 2}
+   {'ts_ms': 1797271085584, 'seq': 1349, 'rtt_us': 0, 'deadline_missed': 1, 'dropped': 7, 'state': 'RECOVERING'}
+   {'ts_ms': 1797271085592, 'seq': 1357, 'rtt_us': 0, 'deadline_missed': 1, 'dropped': 0, 'state': 'RECOVERING'}
+   {'ts_ms': 1797271085586, 'event': 'fault_cleared', 'fault': 'HOSTAGE', 'pid': 3743761, 'prio': 0, 'msgs': 0, 'ms': 2000, 'client_pid': 3653651, 'tid': 1, 'tries': 2, 'held': 1, 'held_ms': 155, 'freed_by': 'server killed', 'freed_after_kill_ms': -1.0, 'client_state': 12, 'trace': '40ms:R0 141ms:R0 144ms:?0'}
+   {'ts_ms': 1797271085603, 'event': 'controller_restarted', 'recovery_engine': 'QNX_HAM', 'old_pid': 3743761, 'new_pid': 3747857, 'recovered': 1, 'recovery_ms': 16.352}
+=== server-monitor on
+{'ack': 'SERVER_MONITOR', 'ok': True, 'running': True, 'pid': 3653656, 'max_unblock_ms': 100}
+   {'ts_ms': 1797271091471, 'seq': 1651, 'rtt_us': 0, 'deadline_missed': 1, 'dropped': 0, 'state': 'RECOVERING'}
+   {'ts_ms': 1797271091504, 'event': 'hostage_taken', 'server_pid': 3747857, 'client_pid': 3653651, 'tid': 1, 'tries': 1}
+   {'ts_ms': 1797271091647, 'seq': 1652, 'rtt_us': 0, 'deadline_missed': 1, 'dropped': 7, 'state': 'RECOVERING'}
+   {'ts_ms': 1797271091649, 'event': 'fault_cleared', 'fault': 'HOSTAGE', 'pid': 3747857, 'prio': 0, 'msgs': 0, 'ms': 2000, 'client_pid': 3653651, 'tid': 1, 'tries': 1, 'held': 1, 'held_ms': 156, 'freed_by': 'server killed', 'freed_after_kill_ms': -1.0, 'client_state': 12, 'trace': '40ms:R0 142ms:R0 144ms:?0'}
+   {'ts_ms': 1797271091653, 'seq': 1660, 'rtt_us': 0, 'deadline_missed': 1, 'dropped': 0, 'state': 'RECOVERING'}
+   {'ts_ms': 1797271091665, 'event': 'controller_restarted', 'recovery_engine': 'QNX_HAM', 'old_pid': 3747857, 'new_pid': 3751953, 'recovered': 1, 'recovery_ms': 16.182}
+=== server-monitor off
+{'ack': 'SERVER_MONITOR', 'ok': True, 'running': False, 'pid': 0, 'max_unblock_ms': 100}
+   {'ts_ms': 1797271097572, 'seq': 1956, 'rtt_us': 0, 'deadline_missed': 1, 'dropped': 0, 'state': 'RECOVERING'}
+   {'ts_ms': 1797271097662, 'event': 'hostage_taken', 'server_pid': 3751953, 'client_pid': 3653651, 'tid': 1, 'tries': 4}
+   {'ts_ms': 1797271097862, 'event': 'detector', 'rule': 'HOSTAGE', 'client': 'sensor', 'client_pid': 3653651, 'tid': 1, 'client_prio': 15, 'client_state': 'REPLY', 'server': 'controller', 'server_pid': 3751953, 'server_state': 'STOPPED', 'server_prio': 15, 'blocked_ms': 158, 'samples': 1}
+   {'ts_ms': 1797271099663, 'seq': 1960, 'rtt_us': 2012328, 'deadline_missed': 1, 'dropped': 100, 'state': 'DEGRADED'}
+   {'ts_ms': 1797271099672, 'seq': 2061, 'rtt_us': 0, 'deadline_missed': 1, 'dropped': 0, 'state': 'RECOVERING'}
+   {'ts_ms': 1797271099671, 'event': 'fault_cleared', 'fault': 'HOSTAGE', 'pid': 3751953, 'prio': 0, 'msgs': 0, 'ms': 2000, 'client_pid': 3653651, 'tid': 1, 'tries': 4, 'held': 1, 'held_ms': 2012, 'freed_by': 'SIGCONT', 'freed_after_kill_ms': -1.0, 'client_state': 6, 'trace': '42ms:R1'}
+   {'ts_ms': 1797271099678, 'event': 'detector_cleared', 'rule': 'HOSTAGE', 'client_pid': 3653651, 'tid': 1, 'server_pid': 3751953, 'held_ms': 1916, 'active_ms': 1817}

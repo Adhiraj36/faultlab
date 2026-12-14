@@ -13,9 +13,9 @@ const FAULTS = [
     desc: '8 SCHED_RR threads MsgSend to the controller nonstop for 2 s.', lockS: 2.5 },
 ];
 
-export default function ChaosPanel({ send, link, activeFault, lastAck, floodPrio, setFloodPrio, suiteRunning }) {
+export default function ChaosPanel({ send, link, activeFault, lastAck, floodPrio, setFloodPrio, suiteRunning, replay }) {
   const [locks, setLocks] = useState({});
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(Date.now());           // button lock-outs run on wall time
   const anyLock = Object.values(locks).some((t) => t > now);
   useEffect(() => {
     if (!anyLock && !activeFault) return undefined;
@@ -27,10 +27,10 @@ export default function ChaosPanel({ send, link, activeFault, lastAck, floodPrio
     const cmd = f.cmd === 'INJECT_IPC_FLOOD' ? `INJECT_IPC_FLOOD ${floodPrio}` : f.cmd;
     if (send(cmd)) setLocks((l) => ({ ...l, [f.cmd]: Date.now() + f.lockS * 1000 }));
   };
-  const offline = !link.agent;
+  const offline = !link.agent || replay;                  // a replay only shows what was captured
 
   return (
-    <Panel title="Chaos controls" right={suiteRunning ? 'locked while the suite runs' : activeFault ? `${activeFault.fault} running…` : 'one fault at a time'}>
+    <Panel title="Chaos controls" right={replay ? 'disabled in a replay' : suiteRunning ? 'locked while the suite runs' : activeFault ? `${activeFault.fault} running…` : 'one fault at a time'}>
       <div className="space-y-2">
         {FAULTS.map((f) => {
           const until = locks[f.cmd] ?? 0;
@@ -60,7 +60,7 @@ export default function ChaosPanel({ send, link, activeFault, lastAck, floodPrio
           <div className="mt-2 grid grid-cols-2 gap-1 rounded-md bg-page p-1" role="radiogroup" aria-label="IPC flood priority">
             {[{ p: 8, t: 'below sensor', d: 'QNX serves the sensor first' }, { p: 20, t: 'above sensor', d: 'flood starves the sensor' }].map((o) => (
               <button key={o.p} type="button" role="radio" aria-checked={floodPrio === o.p} onClick={() => setFloodPrio(o.p)}
-                disabled={suiteRunning}
+                disabled={suiteRunning || replay}
                 className={`rounded px-2 py-1.5 text-left text-xs transition ${floodPrio === o.p ? 'bg-raised text-ink ring-1 ring-ink-3' : 'text-ink-3 hover:text-ink-2'}`}>
                 <span className="num font-bold">prio {o.p}</span> · {o.t}
                 <span className="block text-[11px] text-ink-3">{o.d}</span>
@@ -80,7 +80,7 @@ export default function ChaosPanel({ send, link, activeFault, lastAck, floodPrio
               <span className="text-ink-2">reply</span> {lastAck.ack} {lastAck.ok ? '✓' : '✗'}{' '}
               {lastAck.ok ? (lastAck.pid ? `pid ${lastAck.pid}` : 'ok') : lastAck.error}
             </>
-          ) : offline ? 'agent offline' : 'ready'}
+          ) : replay ? 'replay: commands are not sent' : offline ? 'agent offline' : 'ready'}
         </div>
       </div>
     </Panel>

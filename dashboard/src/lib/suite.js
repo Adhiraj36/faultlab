@@ -3,7 +3,13 @@
 // Each phase records the telemetry and events that arrive while it runs, injects
 // its fault 0.5 s in, then scores a list of checks. 4 phases x 25 points = 100.
 // Verdict: PASS when the score is >= 90 AND every critical check passed.
-import { useCallback, useRef, useState } from 'react';
+//
+// Replayable: a live run first sends "#SUITE {opts}" (every parameter the run depends on) and,
+// when done, "#RESULT {result}". bridge.mjs records both and never forwards '#' lines to QNX. A
+// replay of that capture calls run(opts) at the same moment, with send() a no-op and the capture's
+// clock, so this same code scores the replayed stream. New phases need no replay changes: anything
+// they need goes into opts.
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { engineLabel, fmtInt, fmtMs, fmtUs, missesOf, stats, THREAD_STATES } from './format.js';
 
 export const INJECT_AT_S = 0.5;
@@ -134,7 +140,8 @@ function buildResult(phases, ctx) {
   return {
     tool: 'FaultLab',
     report: 'QNX Resilience Audit',
-    generated_at: new Date().toISOString(),
+    ...(ctx.replayOf ? { rescored_from_capture: ctx.replayOf } : {}),
+    generated_at: new Date(ctx.clock()).toISOString(),
     started_at: ctx.startedAt.toISOString(),
     duration_s: SUITE_SECONDS,
     target: {
@@ -204,47 +211,95 @@ export function toMarkdown(r) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Replay: what differs between the result the live run recorded and the one re-scored from the
+// replayed stream. `scoring` = a point or pass/fail changed; otherwise only a measured detail did.
+export function compareResults(recorded, rescored) {
+  const diffs = [];
+  if (recorded.score !== rescored.score) diffs.push({ scoring: true, text: `score ${recorded.score} → ${rescored.score}` });
+  if (recorded.verdict !== rescored.verdict) diffs.push({ scoring: true, text: `verdict ${recorded.verdict} → ${rescored.verdict}` });
+  for (const p of recorded.phases ?? []) {
+    const q = rescored.phases.find((x) => x.id === p.id);
+    if (!q) { diffs.push({ scoring: true, text: `${p.title}: not in this suite` }); continue; }
+    for (const c of p.checks) {
+      const d = q.checks.find((x) => x.name === c.name);
+      if (!d) diffs.push({ scoring: true, text: `${p.title}: "${c.name}" not in this suite` });
+      else if (d.points !== c.points || d.pass !== c.pass) diffs.push({ scoring: true, text: `${c.name}: ${c.points}/${c.max} → ${d.points}/${d.max}` });
+      else if (d.detail !== c.detail) diffs.push({ scoring: false, text: `${c.name}: ${c.detail} → ${d.detail}` });
+    }
+  }
+  return diffs;
+}
+
 // The suite runner. `fl` is the useFaultLab() object; `floodPrio` is the flood
 // priority selected in the chaos panel (8 = below the sensor, the correct setup).
+// Phases are timed with fl.clock(): wall time live, the capture's own time in a replay.
 export function useSuite(fl, floodPrio) {
   const [state, setState] = useState({ status: 'idle' });
   const abort = useRef(false);
+  const gen = useRef(0);             // bumped by a replay restart: a stale run then exits quietly
   const live = useRef({});
   live.current = { fl, floodPrio };
 
-  const run = useCallback(async () => {
-    const { fl: f, floodPrio: prio } = live.current;
+  // recorded: the opts of a replayed "#SUITE" marker; null for a live run.
+  const run = useCallback(async (recorded) => {
+    const { fl: f, floodPrio: livePrio } = live.current;
+    const opts = recorded ?? { floodPrio: livePrio };
+    const prio = opts.floodPrio;
+    const me = ++gen.current;
+    const stale = () => me !== gen.current;
+    const wait = async (ms) => { const end = f.clock() + ms; while (f.clock() < end && !stale()) await sleep(20); };
     abort.current = false;
-    const ctx = { startedAt: new Date(), floodPrio: prio, engine: f.store.engine, procs: null };
+    f.store.suiteActive = true;
+    f.send(`#SUITE ${JSON.stringify(opts)}`);        // capture marker: recorded by the bridge, not sent to QNX
+    const ctx = { startedAt: new Date(f.clock()), floodPrio: prio, engine: f.store.engine, procs: null,
+      clock: f.clock, replayOf: recorded ? f.replay?.url : null };
     const done = [];
     f.send('RESET');                                 // end any fault still running
-    await sleep(400);
-    for (let i = 0; i < PHASES.length && !abort.current; i++) {
+    await wait(400);
+    for (let i = 0; i < PHASES.length && !abort.current && !stale(); i++) {
       const phase = PHASES[i];
       const recording = { frames: [], events: [] };
       f.store.recorder = recording;
-      const t0 = performance.now();
-      setState({ status: 'running', phase: i, phaseStart: t0, suiteStart: ctx.startedAt.getTime(), results: [...done] });
+      const t0 = f.clock();
+      setState({ status: 'running', phase: i, phaseStart: t0, suiteStart: ctx.startedAt.getTime(), results: [...done], replay: !!recorded });
       let injected = !phase.fault;
-      while (!abort.current && performance.now() - t0 < phase.secs * 1000) {
-        if (!injected && performance.now() - t0 >= INJECT_AT_S * 1000) {
+      while (!abort.current && f.clock() - t0 < phase.secs * 1000) {
+        if (!injected && f.clock() - t0 >= INJECT_AT_S * 1000) {
           f.send(phase.id === 'flood' ? `INJECT_IPC_FLOOD ${prio}` : phase.fault);
           injected = true;
         }
         await sleep(50);
+        if (stale()) return;
       }
       if (i === PHASES.length - 1) ctx.procs = f.store.procs;
       done.push(score(phase, recording, ctx));
     }
+    if (stale()) return;
     f.store.recorder = null;
+    f.store.suiteActive = false;
     if (abort.current) {
       f.send('RESET');
       setState({ status: 'idle', aborted: true });
       return;
     }
-    setState({ status: 'done', results: done, result: buildResult(done, ctx) });
+    const result = buildResult(done, ctx);
+    f.send(`#RESULT ${JSON.stringify(result)}`);     // recorded with the capture, to compare a replay against
+    setState({ status: 'done', results: done, result, replay: !!recorded });
   }, []);
 
+  // A replay starts the recorded suite, and stops it on restart.
+  useEffect(() => {
+    const { store } = live.current.fl;
+    store.startSuite = (opts) => run(opts);
+    store.resetSuite = () => {
+      gen.current += 1;
+      store.recorder = null;
+      store.suiteActive = false;
+      setState({ status: 'idle' });
+    };
+  }, [run]);
+
+  const start = useCallback(() => run(null), [run]);
   const stop = useCallback(() => { abort.current = true; }, []);
-  return { suite: state, runSuite: run, abortSuite: stop };
+  return { suite: state, runSuite: start, abortSuite: stop };
 }

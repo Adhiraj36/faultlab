@@ -1,0 +1,14 @@
+{'ack': 'SERVER_MONITOR', 'ok': True, 'running': False, 'pid': 0, 'max_unblock_ms': 100}
+{'ack': 'SERVER_MONITOR', 'ok': True, 'running': True, 'pid': 3887128, 'max_unblock_ms': 100}
+--- cycle 0 trial 0
+   cleared: held_ms 154 freed_by released trace 40ms:R0 142ms:R0 144ms:?0
+   HAM restart 24.418 ms
+--- cycle 0 trial 1
+   cleared: held_ms 155 freed_by server killed trace 42ms:R1 141ms:R0 143ms:?0
+   HAM restart 15.248 ms
+{'ack': 'SERVER_MONITOR', 'ok': True, 'running': False, 'pid': 0, 'max_unblock_ms': 100}
+{'ack': 'SERVER_MONITOR', 'ok': True, 'running': True, 'pid': 3899416, 'max_unblock_ms': 100}
+--- cycle 1 trial 0
+   cleared: held_ms 53 freed_by released trace 39ms:?0
+--- cycle 1 trial 1
+   cleared: held_ms 51 freed_by released trace 39ms:?0

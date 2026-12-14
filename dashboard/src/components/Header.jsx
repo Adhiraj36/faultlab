@@ -1,17 +1,17 @@
 import { engineLabel } from '../lib/format.js';
 
-function LinkPill({ label, sub, up }) {
+function LinkPill({ label, sub, up, status }) {
   return (
     <div className="flex items-center gap-2 rounded-md border border-line bg-raised px-3 py-1.5 text-xs">
       <span className={`size-2 rounded-full ${up ? 'live-dot bg-good' : 'bg-crit'}`} aria-hidden />
       <span className="font-semibold text-ink">{label}</span>
       <span className="num text-ink-3">{sub}</span>
-      <span className={up ? 'text-ink-2' : 'font-semibold text-ink'}>{up ? 'online' : 'offline'}</span>
+      <span className={up ? 'text-ink-2' : 'font-semibold text-ink'}>{status ?? (up ? 'online' : 'offline')}</span>
     </div>
   );
 }
 
-export default function Header({ link, engine }) {
+export default function Header({ link, engine, replay }) {
   return (
     <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-line bg-page/85 px-6 py-3 backdrop-blur">
       <div className="flex items-center gap-3">
@@ -28,8 +28,13 @@ export default function Header({ link, engine }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <LinkPill label="Bridge" sub="ws:8080" up={link.bridge} />
-        <LinkPill label="QNX agent" sub="tcp:9090" up={link.agent} />
+        {replay ? (
+          <LinkPill label="Replay" sub="recorded capture" up={replay.status === 'ready'}
+            status={replay.status === 'ready' ? (replay.playing ? 'playing' : 'paused') : replay.status} />
+        ) : (
+          <LinkPill label="Bridge" sub="ws:8080" up={link.bridge} />
+        )}
+        <LinkPill label="QNX agent" sub={replay ? 'as captured' : 'tcp:9090'} up={link.agent} />
         <div className="rounded-md border border-line bg-raised px-3 py-1.5 text-xs">
           <span className="text-ink-3">Recovery engine </span>
           <span className="font-semibold text-ink">{engineLabel(engine)}</span>
