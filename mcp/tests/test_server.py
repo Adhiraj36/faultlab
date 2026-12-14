@@ -9,6 +9,7 @@ import json
 import os
 import socket
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -22,7 +23,7 @@ MCP_DIR = Path(__file__).resolve().parents[1]
 REPO = MCP_DIR.parent
 SERVER = MCP_DIR / "faultlab_mcp.py"
 EXPECTED_TOOLS = {
-    "ping", "get_procs", "get_telemetry", "get_graph", "inject_kill", "inject_freeze",
+    "ping", "get_procs", "get_telemetry", "get_graph", "get_graph_history", "inject_kill", "inject_freeze",
     "inject_cpu_hog", "inject_ipc_flood", "inject_hostage", "inject_inversion", "reset",
     "run_smoke", "get_report",
 }
@@ -160,6 +161,34 @@ class AgainstMock(unittest.IsolatedAsyncioTestCase):
         g = await self.call("get_graph")
         self.assertFalse(g["supported"])
         self.assertEqual(len(g["fallback"]["procs"]), 7)
+        h = await self.call("get_graph_history", seconds=10)
+        self.assertFalse(h["supported"])
+        self.assertIn("GET_GRAPH_HISTORY 10", self.mock.received)
+
+    async def test_v2_argument_forms_on_the_wire(self):
+        # Agent v2's planned syntax (Session A's PLAN.md). The replies here come from the v1
+        # agent, which ignores the arguments; only the command lines we send are checked.
+        await self.call("get_graph", scope="all")
+        await self.call("inject_kill", target="controller", force=True, observe_s=0)
+        await self.call("inject_freeze", target=1234, ms=1000, observe_s=0)
+        await self.call("inject_cpu_hog", policy="sporadic", prio=25, observe_s=0)
+        await self.call("inject_hostage", server="controller", ms=2000, observe_s=0)
+        await self.call("inject_inversion", mode="fixed", hog_prio=12, observe_s=0)
+        await self.call("inject_inversion", mode="inherit", observe_s=0)
+        self.assertEqual(self.mock.received, [
+            "GET_GRAPH all", "GET_PROCS",   # GET_PROCS: the unsupported-graph fallback
+            "INJECT_KILL controller force", "INJECT_FREEZE 1234 1000",
+            "INJECT_CPU_HOG sporadic 25", "INJECT_HOSTAGE controller 2000",
+            "INJECT_INVERSION fixed 12", "INJECT_INVERSION inherit"])
+
+    async def test_bad_arguments_never_reach_the_agent(self):
+        for tool, args in (("inject_kill", {"force": True}), ("inject_kill", {"target": "two words"}),
+                           ("inject_freeze", {"ms": 500}), ("inject_cpu_hog", {"policy": "rr"}),
+                           ("inject_inversion", {"hog_prio": 12}), ("get_graph", {"scope": "x"}),
+                           ("get_graph_history", {"seconds": 0})):
+            r = await self.call(tool, **args)
+            self.assertFalse(r["ok"], (tool, args))
+        self.assertEqual(self.mock.received, [])
 
     async def test_get_report_from_file_and_none_yet(self):
         none = await self.call("get_report")
@@ -175,7 +204,9 @@ class AgainstMock(unittest.IsolatedAsyncioTestCase):
     async def test_run_smoke_then_report(self):
         # The real smoke_test.py, aimed at the mock. The mock has no telemetry frames, so
         # the frame-based checks must FAIL; the ones the recordings cover must PASS.
-        r = await self.s.call_tool("run_smoke", {"timeout_s": 90}, read_timeout_seconds=120)
+        junit = Path(tempfile.mkdtemp()) / "smoke.xml"
+        r = await self.s.call_tool("run_smoke", {"timeout_s": 90, "junit_path": str(junit)},
+                                   read_timeout_seconds=120)
         r = data(r)
         self.assertEqual(r["verdict"], "FAIL")
         self.assertEqual(r["exit_code"], 1)
@@ -185,6 +216,7 @@ class AgainstMock(unittest.IsolatedAsyncioTestCase):
         self.assertIn("GET_PROCS: pipeline listed, sensor is SCHED_FIFO priority 15", passed)
         self.assertIn("kill: controller restarted by QNX_HAM, recovery_ms logged", passed)
         self.assertIn("baseline: frames flowing, zero deadline misses", r["failed"])
+        self.assertIn("not written", r["junit"])   # v1 smoke_test.py has no --junit
         rep = await self.call("get_report")
         self.assertEqual(rep["verdict"], "FAIL")
         self.assertEqual(rep["total"], 13)

@@ -149,7 +149,8 @@ def _request(cmd: str) -> dict:
         lines = link.lines(TIMEOUT, until=_is_ack(cmd))
     ack = _find_ack(cmd, lines)
     if ack is None:
-        raise AgentError(f"no reply to {cmd} within {TIMEOUT:g} s (got {len(lines)} other line(s))")
+        raise AgentError(f"no {{\"ack\":\"{cmd.split(' ')[0]}\"}} reply within {TIMEOUT:g} s; "
+                         f"got {len(lines)} other line(s): {lines[:3]}")
     return ack
 
 
@@ -183,6 +184,9 @@ def _summarize(lines: list[str]) -> dict:
         "ok_rtt_us": {"avg": sum(ok_rtts) // len(ok_rtts), "max": max(ok_rtts)} if ok_rtts else None,
         "last_state": frames[-1].get("state") if frames else None,
         "events": events,
+        # Detector events planned for agent v2 (rules HOSTAGE, PRIORITY_INVERSION, DEADLOCK,
+        # LONG_BLOCK); untested until the agent emits them.
+        "detections": [e for e in events if e.get("event") in ("detector", "detector_cleared")],
         "non_json_lines": other[:10],
     }
 
@@ -275,7 +279,7 @@ mcp = _Server(
     instructions=(
         "FaultLab drives a QNX 8.0 real-time pipeline (a SCHED_FIFO 15 sensor at 50 Hz, a controller, "
         "an actuator; QNX HAM restarts the controller) through its fault agent. Read-only tools: ping, "
-        "get_procs, get_telemetry, get_graph, get_report. Fault tools change the live system: "
+        "get_procs, get_telemetry, get_graph, get_graph_history, get_report. Fault tools change the live system: "
         "inject_kill, inject_freeze, inject_cpu_hog, inject_ipc_flood, inject_hostage, inject_inversion, "
         "reset. run_smoke runs the repo's 13-check CI gate (about 30 s, injects every fault). "
         "Numbers come from QEMU software emulation: trust behaviour, not absolute timing."
@@ -329,14 +333,42 @@ def get_telemetry() -> dict:
     return _safe(run)
 
 
+def _cmd(*parts: object) -> str:
+    """Join a command and its optional arguments, dropping trailing unset ones."""
+    words = [str(x) for x in parts]
+    while words and words[-1] in ("", "None", "False"):
+        words.pop()
+    if any(w in ("", "None") for w in words):
+        raise ValueError("an optional argument was given without the one before it "
+                         "(e.g. ms or force without a target)")
+    return " ".join("force" if w == "True" else w for w in words)
+
+
+def _inject_args(*parts: object, observe_s: float) -> dict:
+    """Validate and send INJECT_<X> [args...]; unset trailing arguments are left out."""
+    try:
+        for v in parts[1:]:
+            if isinstance(v, str) and (not v.strip() or any(c.isspace() for c in v)):
+                raise ValueError(f"{v!r}: a target must be one word (a process name or pid)")
+        cmd = _cmd(*parts)
+    except ValueError as e:
+        return {"ok": False, "agent": _agent(), "error": str(e)}
+    return _safe(lambda: _inject(cmd, observe_s))
+
+
 @mcp.tool(annotations=RO)
-def get_graph() -> dict:
-    """The blocking graph: which thread is SEND-, REPLY- or otherwise blocked on which, and at
-    what priority (GET_GRAPH). Use it after a FAIL to find who holds whom. If the agent build
-    has no GET_GRAPH, returns supported=false plus the state-only process table from get_procs
-    (states and priorities, without the blocked-on edges)."""
+def get_graph(scope: str | None = None) -> dict:
+    """The kernel blocking graph (GET_GRAPH [pipeline|all]): every thread that is SEND- or
+    REPLY-blocked and the process it waits on, with priorities, plus any detector findings.
+    scope "pipeline" (FaultLab's processes) or "all" (the whole QNX system); omit for the
+    agent's default. Use it after a FAIL, ideally while the fault is still active. The agent's
+    JSON is returned unchanged under "graph". If this agent build has no GET_GRAPH, returns
+    supported=false plus the state-only table from GET_PROCS (no blocked-on edges)."""
+    if scope not in (None, "pipeline", "all"):
+        return {"ok": False, "agent": _agent(), "error": 'scope must be "pipeline", "all" or omitted'}
+
     def run() -> dict:
-        ack = _request("GET_GRAPH")
+        ack = _request(_cmd("GET_GRAPH", scope))
         if _unsupported(ack):
             fallback = _get_procs()
             return {"ok": False, "supported": False, "agent": _agent(),
@@ -344,34 +376,71 @@ def get_graph() -> dict:
                                "'unknown command'). Fallback: process states from GET_PROCS, "
                                "without blocked-on edges.",
                     "fallback": {"procs": fallback["procs"], "hints": fallback["hints"]}}
-        return {"supported": True, "agent": _agent(), **ack}
+        return {"ok": bool(ack.get("ok")), "supported": True, "agent": _agent(), "graph": ack}
+    return _safe(run)
+
+
+@mcp.tool(annotations=RO)
+def get_graph_history(seconds: int | None = None) -> dict:
+    """The agent's flight recorder (GET_GRAPH_HISTORY [seconds]): blocking-graph snapshots from
+    the last `seconds` (the agent keeps about 30 s), recorded by a sampler that runs above the
+    injected faults, so the evidence survives a starved system. Call it right after a fault to
+    see how the blocking evolved. The agent's JSON is returned unchanged under "history";
+    supported=false if this agent build has no GET_GRAPH_HISTORY."""
+    if seconds is not None and not 1 <= int(seconds) <= 300:
+        return {"ok": False, "agent": _agent(), "error": "seconds must be 1-300"}
+
+    def run() -> dict:
+        ack = _request(_cmd("GET_GRAPH_HISTORY", None if seconds is None else int(seconds)))
+        if _unsupported(ack):
+            return {"ok": False, "supported": False, "agent": _agent(),
+                    "message": "GET_GRAPH_HISTORY is not supported by this agent build "
+                               "(it replied 'unknown command')."}
+        return {"ok": bool(ack.get("ok")), "supported": True, "agent": _agent(), "history": ack}
     return _safe(run)
 
 
 @mcp.tool(annotations=FAULT)
-def inject_kill(observe_s: float = 3.0) -> dict:
-    """SIGKILL the controller (INJECT_KILL). QNX HAM (or the watchdog fallback) should restart
-    it: look for a controller_restarted event with recovery_ms and recovery_engine in
-    observed.events, and observed.last_state == "OK". observe_s (0-30, default 3) is how long
-    to stream telemetry and events afterwards; 0 returns right after the ack."""
-    return _safe(lambda: _inject("INJECT_KILL", observe_s))
+def inject_kill(target: str | int | None = None, force: bool = False, observe_s: float = 3.0) -> dict:
+    """SIGKILL a process (INJECT_KILL [name|pid] [force]); without target, the controller.
+    For the controller, QNX HAM (or the watchdog fallback) should restart it: look for a
+    controller_restarted event with recovery_ms and recovery_engine in observed.events, and
+    observed.last_state == "OK". The agent refuses system processes (procnto, ham, sshd,
+    drivers, itself) unless force=true; only set force when the user asked for that exact
+    target. Agents older than v2 ignore target and always kill the controller.
+    observe_s (0-30, default 3): seconds to stream telemetry and events afterwards; 0 returns
+    right after the ack."""
+    return _inject_args("INJECT_KILL", target, bool(force), observe_s=observe_s)
 
 
 @mcp.tool(annotations=FAULT)
-def inject_freeze(observe_s: float = 4.0) -> dict:
-    """SIGSTOP the controller for 2.5 s, then SIGCONT (INJECT_FREEZE). The sensor's
-    TimerTimeout should turn blocked sends into STALLED frames instead of hanging, HAM must
-    NOT restart a frozen process, and frames return to OK after the thaw. observe_s 0-30,
-    default 4."""
-    return _safe(lambda: _inject("INJECT_FREEZE", observe_s))
+def inject_freeze(target: str | int | None = None, ms: int | None = None, force: bool = False,
+                  observe_s: float = 4.0) -> dict:
+    """SIGSTOP a process, then SIGCONT it (INJECT_FREEZE [name|pid] [ms] [force]); without
+    target, the controller for 2.5 s. ms sets the freeze length and needs a target. The sensor's
+    TimerTimeout should turn blocked sends into STALLED frames instead of hanging, HAM must NOT
+    restart a frozen process, and frames return to OK after the thaw. force: as inject_kill.
+    Agents older than v2 ignore target and ms. observe_s 0-30, default 4."""
+    if ms is not None and not 1 <= int(ms) <= 60000:
+        return {"ok": False, "agent": _agent(), "error": "ms must be 1-60000"}
+    return _inject_args("INJECT_FREEZE", target, None if ms is None else int(ms), bool(force),
+                        observe_s=observe_s)
 
 
 @mcp.tool(annotations=FAULT)
-def inject_cpu_hog(observe_s: float = 5.0) -> dict:
-    """Start one SCHED_FIFO prio-25 busy thread per CPU for 2 s (INJECT_CPU_HOG). That is above
-    the sensor's 15, so deadline misses are expected during the hog; the check is that the
-    pipeline returns to OK afterwards. observe_s 0-30, default 5."""
-    return _safe(lambda: _inject("INJECT_CPU_HOG", observe_s))
+def inject_cpu_hog(policy: str | None = None, prio: int | None = None, observe_s: float = 5.0) -> dict:
+    """Busy threads, one per CPU, for 2 s (INJECT_CPU_HOG [fifo|sporadic] [prio]). Default:
+    SCHED_FIFO at prio 25, above the sensor's 15, so deadline misses are expected during the
+    hog; the check is that the pipeline returns to OK afterwards. policy "sporadic" (agent v2)
+    runs the hog under SCHED_SPORADIC, which drops it to a low priority when its budget is
+    used up, so the sensor should keep more deadlines; compare misses with "fifo". prio needs
+    a policy. Agents older than v2 ignore both. observe_s 0-30, default 5."""
+    if policy not in (None, "fifo", "sporadic"):
+        return {"ok": False, "agent": _agent(), "error": 'policy must be "fifo", "sporadic" or omitted'}
+    if prio is not None and not 1 <= int(prio) <= 63:
+        return {"ok": False, "agent": _agent(), "error": "prio must be 1-63"}
+    return _inject_args("INJECT_CPU_HOG", policy, None if prio is None else int(prio),
+                        observe_s=observe_s)
 
 
 @mcp.tool(annotations=FAULT)
@@ -387,23 +456,35 @@ def inject_ipc_flood(prio: int = 8, observe_s: float = 3.0) -> dict:
 
 
 @mcp.tool(annotations=FAULT)
-def inject_hostage(arg: str | None = None, observe_s: float = 5.0) -> dict:
-    """Hostage scenario (INJECT_HOSTAGE [arg]): a server that receives a client's message and
-    never replies, so the client stays REPLY-blocked. Passed through to the agent as is; `arg`
-    is appended verbatim if given. Returns supported=false if this agent build has no
-    INJECT_HOSTAGE. observe_s 0-30, default 5."""
-    cmd = "INJECT_HOSTAGE" + (f" {arg}" if arg else "")
-    return _safe(lambda: _inject(cmd, observe_s))
+def inject_hostage(server: str | int | None = None, ms: int | None = None, observe_s: float = 5.0) -> dict:
+    """Hostage scenario (INJECT_HOSTAGE [server] [ms], agent v2): the server (default the
+    controller) is switched to an _NTO_CHF_UNBLOCK channel, the kind name_attach() and resource
+    managers use, and frozen while it holds a client's message, so the client stays
+    REPLY-blocked past its own timeout. Expect a HOSTAGE detection in observed.detections and,
+    if server-monitor is running, the server killed and restarted by HAM. ms needs a server.
+    The agent's replies are passed through unchanged; supported=false if this agent build has
+    no INJECT_HOSTAGE. observe_s 0-30, default 5."""
+    if ms is not None and not 1 <= int(ms) <= 60000:
+        return {"ok": False, "agent": _agent(), "error": "ms must be 1-60000"}
+    return _inject_args("INJECT_HOSTAGE", server, None if ms is None else int(ms), observe_s=observe_s)
 
 
 @mcp.tool(annotations=FAULT)
-def inject_inversion(arg: str | None = None, observe_s: float = 5.0) -> dict:
-    """Priority-inversion scenario (INJECT_INVERSION [arg]): a medium-priority hog while the
-    sensor waits on a server that can't inherit its priority. Passed through to the agent as
-    is; `arg` is appended verbatim if given. Returns supported=false if this agent build has
-    no INJECT_INVERSION. observe_s 0-30, default 5."""
-    cmd = "INJECT_INVERSION" + (f" {arg}" if arg else "")
-    return _safe(lambda: _inject(cmd, observe_s))
+def inject_inversion(mode: str | None = None, hog_prio: int | None = None,
+                     observe_s: float = 5.0) -> dict:
+    """Priority-inversion scenario (INJECT_INVERSION [fixed|inherit] [hog_prio], agent v2): a hog
+    between the sensor and the controller (default prio 12) for 2 s. mode "fixed" gives the
+    controller's channel _NTO_CHF_FIXED_PRIORITY (inheritance off), so the sensor is stuck
+    REPLY-blocked on a READY controller and a PRIORITY_INVERSION detection is expected; mode
+    "inherit" keeps inheritance on and must NOT produce one. hog_prio needs a mode. The agent's
+    replies are passed through unchanged; supported=false if this agent build has no
+    INJECT_INVERSION. observe_s 0-30, default 5."""
+    if mode not in (None, "fixed", "inherit"):
+        return {"ok": False, "agent": _agent(), "error": 'mode must be "fixed", "inherit" or omitted'}
+    if hog_prio is not None and not 1 <= int(hog_prio) <= 63:
+        return {"ok": False, "agent": _agent(), "error": "hog_prio must be 1-63"}
+    return _inject_args("INJECT_INVERSION", mode, None if hog_prio is None else int(hog_prio),
+                        observe_s=observe_s)
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True))
@@ -423,21 +504,30 @@ def _parse_smoke(out: str) -> list[dict]:
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False))
-def run_smoke(timeout_s: float = 120.0) -> dict:
+def run_smoke(junit_path: str | None = None, timeout_s: float = 180.0) -> dict:
     """Run FaultLab's CI gate, smoke_test.py from the repo, against the configured agent. It takes
     about 30 s and injects every fault in turn (kill, freeze, CPU hog, IPC flood at prio 8 and
-    20), then prints 13 PASS/FAIL checks. verdict is PASS only if the script exits 0. Returns
-    the parsed checks, the counts and the script's full output; get_report returns it again."""
+    20), then prints its PASS/FAIL checks (13 in the v1 script). verdict is PASS only if the
+    script exits 0. junit_path (relative to the repo, or absolute) asks smoke_test.py for a
+    JUnit XML report with --junit, if this version of the script supports it. Returns the
+    parsed checks, the counts and the script's full output; get_report returns it again."""
     global _last_smoke
     script = REPO / "smoke_test.py"
     if not script.is_file():
         return {"ok": False, "error": f"{script} not found; set FAULTLAB_REPO to the FaultLab checkout"}
-    code = ("import sys; sys.path.insert(0, sys.argv[1]); import smoke_test as s; "
-            "s.HOST, s.PORT = sys.argv[2], int(sys.argv[3]); s.main()")
+    junit = None
+    if junit_path:
+        junit = Path(junit_path) if Path(junit_path).is_absolute() else REPO / junit_path
+        junit.unlink(missing_ok=True)
+    # Import the script, point it at our agent, and give it a clean argv (plus --junit).
+    code = ("import sys; repo, host, port = sys.argv[1:4]; sys.argv = ['smoke_test.py'] + sys.argv[4:]; "
+            "sys.path.insert(0, repo); import smoke_test as s; s.HOST, s.PORT = host, int(port); s.main()")
+    args = [str(REPO), HOST, str(PORT)] + (["--junit", str(junit)] if junit else [])
+    env = {**os.environ, "FAULTLAB_HOST": HOST, "FAULTLAB_PORT": str(PORT)}
     t0 = time.time()
     try:
-        p = subprocess.run([sys.executable, "-B", "-c", code, str(REPO), HOST, str(PORT)],
-                           capture_output=True, text=True, timeout=timeout_s, cwd=REPO)
+        p = subprocess.run([sys.executable, "-B", "-c", code, *args],
+                           capture_output=True, text=True, timeout=timeout_s, cwd=REPO, env=env)
         out, err, rc = p.stdout, p.stderr, p.returncode
     except subprocess.TimeoutExpired as e:
         out = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
@@ -456,6 +546,9 @@ def run_smoke(timeout_s: float = 120.0) -> dict:
         "output": out[-12000:],
         "stderr": err[-4000:],
     }
+    if junit:
+        _last_smoke["junit"] = str(junit) if junit.is_file() else \
+            f"not written: {junit.name} missing (this smoke_test.py may not support --junit yet)"
     return {"ok": rc == 0, **_last_smoke}
 
 
