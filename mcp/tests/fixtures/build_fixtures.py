@@ -10,12 +10,14 @@ Every value is copied mechanically from one of these files; nothing is typed in:
          applied in dashboard/src/lib/suite.js:126); we map them back to the integers.
        - "events" (lines 332-385): the agent's event-log lines. The dashboard only prepended
          a "phase" key (suite.js:154); we drop it.
-  B. Session A's smoke_test.py run on 2026-12-14:
-     ~/faultlab/docs/evidence/a0-baseline-smoke-main.txt, lines 25-26 (CPU hog) and 35-36
-     (IPC flood at prio 20). smoke_test.py printed these events without ts_ms
-     (smoke_test.py:61), so the replayed lines have no ts_ms. The file was not committed
-     when this was built; its lines are copied into replies.json, so the mock doesn't
-     need it.
+  B. Session A's smoke_test.py run on 2026-12-14, committed in e1ac9e8 on v2:
+     docs/evidence/a0-baseline-smoke-main.txt, lines 25-26 (CPU hog) and 35-36 (IPC flood
+     at prio 20). smoke_test.py printed these events without ts_ms (smoke_test.py:61), so the
+     replayed lines have no ts_ms.
+
+  C. Session A's commit 7800c45 on v2 (A1, 2026-12-14): docs/evidence/a1-get-graph-quiet.json,
+     a real GET_GRAPH reply from agent v2, pretty-printed in the file and re-serialized here
+     as the one compact line the agent sends. Used only when the mock plays agent v2.
 
 Ack lines ({"ack":"INJECT_X","ok":true,"pid":P,"prio":Q}) are not recorded anywhere. They
 are rebuilt from the fault_injected event that the agent logs in the same call with the
@@ -25,17 +27,19 @@ format strings (fault_agent.c:136-137) and carry no numbers.
 Not available anywhere: a raw telemetry line (sensor.c:44 format). The report keeps only
 aggregates, so the mock never sends telemetry frames.
 
-Run from mcp/:  python tests/fixtures/build_fixtures.py [path/to/evidence.txt]
+Run from mcp/:  python tests/fixtures/build_fixtures.py   (after `git fetch origin`)
 """
 import ast
 import json
+import subprocess
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 REPORT = REPO / "docs" / "sample-audit-report.json"
-EVIDENCE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / "faultlab/docs/evidence/a0-baseline-smoke-main.txt"
+SMOKE_COMMIT, SMOKE_FILE = "e1ac9e8", "docs/evidence/a0-baseline-smoke-main.txt"
+GRAPH_COMMIT, GRAPH_FILE = "7800c45", "docs/evidence/a1-get-graph-quiet.json"
 THREAD_STATES = [
     "DEAD", "RUNNING", "READY", "STOPPED", "SEND", "RECEIVE", "REPLY", "MQ_SEND", "MQ_RECEIVE",
     "WAITPAGE", "SIGSUSPEND", "SIGWAITINFO", "NANOSLEEP", "MUTEX", "CONDVAR", "JOIN", "INTR",
@@ -52,9 +56,15 @@ def ack(cmd, event):
     return line({"ack": cmd, "ok": True, "pid": event["pid"], "prio": event["prio"]})
 
 
-def evidence_events(path, first, last):
+def git_show(commit, path):
+    """A file as committed (needs `git fetch origin` in this checkout for v2's commits)."""
+    return subprocess.run(["git", "-C", str(REPO), "show", f"{commit}:{path}"],
+                          capture_output=True, text=True, check=True).stdout
+
+
+def evidence_events(first, last):
     """Events printed by smoke_test.py as `  event: {...}` on lines first..last (1-based)."""
-    rows = path.read_text().splitlines()[first - 1:last]
+    rows = git_show(SMOKE_COMMIT, SMOKE_FILE).splitlines()[first - 1:last]
     return [ast.literal_eval(r.split("event:", 1)[1].strip()) for r in rows]
 
 
@@ -70,10 +80,11 @@ def main():
     first = {ph: next(e for e in events if e["event"] == "fault_injected" and
                       e["fault"] == {"kill": "KILL", "freeze": "FREEZE", "flood": "IPC_FLOOD"}[ph])
              for ph in by_phase}
-    hog = evidence_events(EVIDENCE, 25, 26)
-    flood20 = evidence_events(EVIDENCE, 35, 36)
+    hog = evidence_events(25, 26)
+    flood20 = evidence_events(35, 36)
+    graph = json.loads(git_show(GRAPH_COMMIT, GRAPH_FILE))
     src_a = "docs/sample-audit-report.json"
-    src_b = "~/faultlab/docs/evidence/a0-baseline-smoke-main.txt"
+    src_b = f"{SMOKE_COMMIT}:{SMOKE_FILE}"
 
     out = {
         "_about": "Replies the mock agent replays. Built by build_fixtures.py from real artifacts; "
@@ -105,6 +116,10 @@ def main():
             "reply": [ack("INJECT_IPC_FLOOD", flood20[0])], "stream": [line(e) for e in flood20],
             "source": f"stream: {src_b}:35-36 (Session A, 2026-12-14; printed without ts_ms); "
                       "ack rebuilt from the fault_injected event"},
+        "v2:GET_GRAPH": {
+            "reply": [line(graph)],
+            "source": f"{GRAPH_COMMIT}:{GRAPH_FILE} (Session A, agent v2, quiet system), "
+                      "re-serialized compactly"},
         "_errors": {
             "unknown": '{"ack":"%s","ok":false,"error":"unknown command"}',
             "prio": '{"ack":"%s","ok":false,"error":"priority must be 1-63"}',

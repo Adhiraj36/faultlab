@@ -11,7 +11,7 @@
 ```bash
 cd mcp
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m unittest discover -s tests -v      # 17 tests, ~40 s, all OK
+.venv/bin/python -m unittest discover -s tests -v      # 18 tests, ~40 s, all OK
 ```
 
 The tests start the mock on an ephemeral port, spawn `faultlab_mcp.py` over stdio with
@@ -34,7 +34,8 @@ values from these files; nothing is typed in by hand. Each entry carries its own
 | `GET_PROCS` | `docs/sample-audit-report.json:204-330`, the process table of a real 30 s suite run (2026-12-12). The dashboard had turned thread-state integers into names (`dashboard/src/lib/format.js:44-49`, via `suite.js:126`); they are mapped back |
 | `GET_TELEMETRY` | the 6 event lines of the same report (`:332-385`), minus the `phase` key the dashboard prepends (`suite.js:154`) |
 | `INJECT_KILL`, `INJECT_FREEZE`, `INJECT_IPC_FLOOD 8` | streamed events: the same report's events for each phase |
-| `INJECT_CPU_HOG`, `INJECT_IPC_FLOOD 20` | streamed events: Session A's smoke run of 2026-12-14, `docs/evidence/a0-baseline-smoke-main.txt` lines 25-26 and 35-36 in A's tree. `smoke_test.py` prints events without `ts_ms`, so these have none |
+| `INJECT_CPU_HOG`, `INJECT_IPC_FLOOD 20` | streamed events: Session A's smoke run of 2026-12-14, `docs/evidence/a0-baseline-smoke-main.txt` lines 25-26 and 35-36 (commit `e1ac9e8` on `v2`). `smoke_test.py` prints events without `ts_ms`, so these have none |
+| `GET_GRAPH` (mock in v2 mode only) | `docs/evidence/a1-get-graph-quiet.json` (commit `7800c45` on `v2`), a real agent-v2 reply on a quiet system, re-serialized as one compact line |
 | `INJECT_*` acks | rebuilt from the `fault_injected` event the agent logs in the same call with the same pid and prio (`fault_agent.c:140-141`) |
 | errors, `RESET`, `STREAM_ON/OFF` | the agent's format strings (`fault_agent.c:131-137`); no values |
 | anything else | `{"ack":"<CMD>","ok":false,"error":"unknown command"}`, as the v1 agent answers |
@@ -54,7 +55,8 @@ aggregates, so the mock sends no frames.
 | `run_smoke` | tested: runs the real `smoke_test.py` against the mock and parses its 13 checks (5 PASS, 8 FAIL, exit 1: every frame-based check fails without telemetry). `--junit` correctly reported as not written by the v1 script |
 | `get_report` | tested on the real `docs/sample-audit-report.json` and `.md`, on the last `run_smoke`, and on a refused path |
 | connection refused | tested: `ok:false` with a message, no exception |
-| `get_graph`, `get_graph_history`, `inject_hostage`, `inject_inversion` | **untested / pending A.** Only the v1 path is tested: the agent answers `unknown command` and the tools return `supported:false` (`get_graph` with a state-only fallback from `GET_PROCS`). No v2 reply exists yet, so the success path, which passes the agent's JSON through unchanged, has never run |
+| `get_graph` | v1 path tested (`unknown command` → `supported:false` with a state-only fallback from `GET_PROCS`). v2 path tested on **one** recorded real reply (quiet system, 23 processes, no alerts): passed through unchanged under `graph`. A graph with blocked edges or alerts has not been replayed |
+| `get_graph_history`, `inject_hostage`, `inject_inversion` | **untested / pending A.** Only the v1 path is tested (`supported:false`). No v2 reply is recorded yet, so the success path, which passes the agent's JSON through unchanged, has never run |
 | v2 arguments (`target`, `force`, `ms`, `policy`, `prio`, `scope`, `mode`, `hog_prio`) | command lines tested (`INJECT_KILL controller force`, `INJECT_FREEZE 1234 1000`, `INJECT_CPU_HOG sporadic 25`, `INJECT_HOSTAGE controller 2000`, `INJECT_INVERSION fixed 12`, `GET_GRAPH all`, `GET_GRAPH_HISTORY 10`), and invalid combinations rejected before sending. **The agent's v2 replies are untested / pending A** |
 | `detections` in summaries | untested / pending A (no detector event exists yet) |
 

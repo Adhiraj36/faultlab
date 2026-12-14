@@ -22,7 +22,11 @@ REAL_AGENT_PORT = 9090
 
 
 class MockAgent:
-    def __init__(self, host: str = "127.0.0.1", port: int = 0, stream_delay: float = 0.05):
+    def __init__(self, host: str = "127.0.0.1", port: int = 0, stream_delay: float = 0.05,
+                 version: str = "v1"):
+        """version "v1": the released agent (no GET_GRAPH). "v2": also answers the v2
+        commands that have a recorded reply ("v2:<CMD>" entries); others stay unknown."""
+        self.version = version
         if port == REAL_AGENT_PORT:
             raise SystemExit("refusing port 9090: that's the real fault agent's port")
         self.fx = json.loads(FIXTURES.read_text())
@@ -51,8 +55,9 @@ class MockAgent:
             key = cmd if cmd in self.fx else word
         if key in ("STREAM_ON", "STREAM_OFF", "RESET"):
             return [self.err["plain_ack"] % key], []
-        entry = self.fx.get(key)
-        if entry is None or key.startswith("_"):
+        entry = self.fx.get(f"v2:{key}") if self.version == "v2" else None
+        entry = entry or self.fx.get(key)
+        if entry is None or key.startswith(("_", "v2:")):
             return [self.err["unknown"] % word], []
         return list(entry["reply"]), list(entry.get("stream", []))
 
@@ -107,8 +112,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=19090)
+    ap.add_argument("--version", choices=("v1", "v2"), default="v1")
     a = ap.parse_args()
-    m = MockAgent(a.host, a.port)
+    m = MockAgent(a.host, a.port, version=a.version)
     print(f"mock fault agent on {m.host}:{m.port} (replays {FIXTURES.name})", flush=True)
     try:
         m.serve_forever()

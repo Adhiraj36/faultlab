@@ -222,6 +222,27 @@ class AgainstMock(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(rep["total"], 13)
 
 
+@each_test_in_a_session
+class AgainstMockV2(unittest.IsolatedAsyncioTestCase):
+    """The mock playing agent v2, with the one recorded v2 reply (GET_GRAPH, commit 7800c45)."""
+
+    def setUp(self):
+        self.mock = MockAgent(version="v2").start()
+
+    def tearDown(self):
+        self.mock.stop()
+
+    async def test_get_graph_passes_the_real_reply_through(self):
+        r = data(await self.s.call_tool("get_graph", {"scope": "all"}))
+        self.assertTrue(r["ok"])
+        self.assertTrue(r["supported"])
+        g = r["graph"]
+        self.assertEqual((g["ack"], g["sampler"]["prio"], g["alerts"]), ("GET_GRAPH", 45, []))
+        self.assertEqual(len(g["procs"]), 23)
+        self.assertEqual(g["procs"][0]["name"], "procnto-smp-instr")
+        self.assertEqual(self.mock.received, ["GET_GRAPH all"])   # no GET_PROCS fallback
+
+
 class NoAgent(unittest.IsolatedAsyncioTestCase):
     async def test_connection_refused_is_reported(self):
         s = socket.socket()
