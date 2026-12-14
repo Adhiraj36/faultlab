@@ -2,18 +2,20 @@
 
 Resume from here if context resets. Plan: [PLAN.md](PLAN.md). Branch: `v2`.
 
-## 6 PM HANDOFF (updated 04:20 IST, 15 Dec)
+## 6 PM HANDOFF (updated 04:40 IST, 15 Dec)
 
-**On `main` (after the merge below; tag `v2.0-hackathon`):** everything from v2 through A5, plus the README
-top. Live Blocking Graph for every process (`GET_GRAPH`, `GET_GRAPH_HISTORY`, 30 s flight recorder),
+**On `main` (e58e3d3; tag `v2.0-hackathon` = 0e55d64, the 04:14 insurance state):** everything from v2
+through A5, the README top, the MCP server, the Matrix panel, the replay page. Live Blocking Graph for every process (`GET_GRAPH`, `GET_GRAPH_HISTORY`, 30 s flight recorder),
 detectors `HOSTAGE`, `PRIORITY_INVERSION`, `STARVATION` (READY or queued), `DEADLOCK`, `LONG_BLOCK`. Faults:
 `INJECT_KILL|FREEZE [name|pid]`, `INJECT_HOSTAGE [plain|fixed]`, `INJECT_INVERSION [inherit]`,
 `INJECT_CPU_HOG [sporadic]`, `INJECT_IPC_FLOOD [prio]`, `SERVER_MONITOR on|off`. The dashboard has the
 Blocking Graph panel, `bridge.mjs --record` and `?replay=` mode. smoke_test.py now 20 checks (20/20,
 `--junit out.xml`). The MCP server (feat/mcp, Session B) is merged after passing its live check.
-**Not done:** the Resilience Matrix *view* and the new suite phases in the dashboard (the suite is still
-v1: baseline, kill, freeze, flood). The Matrix is in the README with real numbers. Codelab Module 6 is
-done and pushed to the codelab (Module 6, see below).
+**Done:** Codelab Module 6 (codelab 32e3a13; Session B: PR #158 updated). Dashboard Resilience Matrix panel.
+Replay page on Pages. **Not done:** new phases in the dashboard's 30 s suite (it is still v1: baseline,
+kill, freeze, flood; the v2 faults are covered by smoke_test.py and the Matrix panel instead).
+mcp/TESTING.md still says "tested on mock": the live pass is docs/evidence/a9-mcp-live-check*.txt (I don't
+edit mcp/; feat/mcp is frozen). Flip that banner yourself if you want.
 
 **Real numbers:** README "Resilience Matrix", every cell linked to `docs/evidence/`.
 **Dashboard Resilience Matrix panel:** fills from live/replayed events (no typed-in numbers).
@@ -43,11 +45,15 @@ To stop: `./backend.sh stop && ./run_qnx.sh --stop`.
    `INJECT_CPU_HOG sporadic` → 0 misses.
 5. Flood: dashboard "prio 20" then IPC flood → STARVATION (sensor queued behind prio-20 senders); "prio 8" → 0 misses.
 6. Whole system toggle in the graph: all 24 processes; click procnto or io-sock to expand its threads.
-7. CI: `python3 smoke_test.py --junit out.xml; echo $?` → 20/20, exit 0. `python3 tools/check_links.py` → 82 links, 0 failed.
-8. Kill: "Kill controller" button → HAM restart ~15–30 ms in the crash-recovery chart.
+7. CI: `python3 smoke_test.py --junit out.xml; echo $?` → 20/20, exit 0. `python3 tools/check_links.py` → 89 links, 0 failed.
+8. Kill: "Kill controller" button → HAM restart ~10–30 ms in the crash-recovery chart.
+9. Resilience Matrix panel (under the graph): run the faults of 2–5 in both variants plus a kill, and each row
+   fills itself and turns PASS. Or open https://adhiraj36.github.io/faultlab/ (no VM needed) and let the 80 s
+   replay run: all five rows fill (the hostage row shows "not detected": true for that run, see Honest limits).
 
 **Known broken / caveats:** inversion reproduces in about 4 of 5 runs; hostage rescue fails in a minority of
-runs (released by the client's own timeout); both are in README "Honest limits". Leave the VM shut down
+runs (released by the client's own timeout); the HOSTAGE detector can miss a hold shorter than its 200 ms
+sample. All are in README "Honest limits". Leave the VM shut down
 after recording (`./run_qnx.sh --stop`).
 
 
