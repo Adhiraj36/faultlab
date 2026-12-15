@@ -5,10 +5,15 @@ process table, inject faults, run the CI gate and read the verdict. With the ski
 can change a QNX service, deploy it, run the resilience check, read the blocking graph on a
 FAIL, propose a fix and verify it.
 
-> **Status: tested on mock — live test pending Session A.** All 15 tools have been exercised
-> over stdio against `tests/mock_agent.py`, which replays replies recorded from real FaultLab
-> runs (v1, and agent v2's A1-A5 evidence); 26 tests. See [TESTING.md](TESTING.md) for what
-> that covers, what is still untested, and the live-test commands.
+> **Status: tested live on 15 Dec 2026** against the real FaultLab agent on QNX 8.0, with
+> `tests/live_check.py`: 8/8 steps PASS ([transcript](../docs/evidence/a9-mcp-live-check.txt)),
+> then with the v2 faults and the CI gate 15/15 steps PASS, `run_smoke` verdict PASS 13/13
+> ([transcript](../docs/evidence/a9-mcp-live-check-v2-faults-smoke.txt)); both runs exited 0
+> ([NIGHT_LOG.md](../NIGHT_LOG.md)). Those runs used 12 of the 15 tools (not `inject_cpu_hog`,
+> `inject_freeze` or `inject_ipc_flood`). The mock tests still run offline, with no VM: all 15
+> tools over stdio against `tests/mock_agent.py`, which replays replies recorded from real
+> FaultLab runs (v1, and agent v2's A1-A5 evidence); 26 tests. See [TESTING.md](TESTING.md)
+> for what that covers, what is still untested, and the live-test commands.
 
 ```text
 Claude Code / Codex ──stdio (MCP)──► faultlab_mcp.py ──TCP :9090, one line per command──► fault_agent (QNX)

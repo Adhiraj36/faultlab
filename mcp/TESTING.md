@@ -1,10 +1,14 @@
 # Testing the FaultLab MCP server
 
-> **Status: tested on mock — live test pending Session A.**
-> Nothing in this folder has talked to a real fault agent yet. Every result below comes from
-> `tests/mock_agent.py`, which replays replies recorded from real FaultLab runs. The live test
-> is the last section; when it has passed, replace this banner (here and in README.md) with
-> the date and the transcript file.
+> **Status: tested live on 15 Dec 2026** against the real FaultLab agent on QNX 8.0, with
+> `tests/live_check.py` (commands in the last section): 8/8 steps PASS
+> ([transcript](../docs/evidence/a9-mcp-live-check.txt)), then with the v2 faults and the CI
+> gate 15/15 steps PASS, `run_smoke` verdict PASS 13/13
+> ([transcript](../docs/evidence/a9-mcp-live-check-v2-faults-smoke.txt)); both runs exited 0
+> ([NIGHT_LOG.md](../NIGHT_LOG.md)). Those runs used 12 of the 15 tools (not `inject_cpu_hog`,
+> `inject_freeze` or `inject_ipc_flood`). The mock tests still run offline, with no VM: every
+> result in the sections below, up to the live test, comes from `tests/mock_agent.py`, which
+> replays replies recorded from real FaultLab runs.
 
 ## What was run (2026-12-15, mcp 2.3.0, Python 3.14.7, macOS)
 

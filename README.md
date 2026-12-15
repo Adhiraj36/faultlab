@@ -40,7 +40,7 @@ Every number below comes from a run on QNX 8.0 in QEMU (TCG) on 14–15 Dec 2026
 
 ## Video
 
-Under 3 minutes, recorded on the live VM; the link is on the Devpost entry.
+**[Watch the demo on YouTube](https://youtu.be/xodegQd_33k)**: under 3 minutes, recorded on the live VM; the link is also on the Devpost entry.
 
 ---
 
